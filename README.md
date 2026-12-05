@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="still-promo.png" alt="Still — A quiet space to slow down" width="100%" />
+</p>
+
+<p align="center">
   <img src="assets/brand/still-logo.png" alt="Still" width="230" />
 </p>
 
