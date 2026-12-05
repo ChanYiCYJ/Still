@@ -1,0 +1,60 @@
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
+import type { PropsWithChildren } from 'react';
+
+const globalStyles = `
+html,
+body {
+  height: 100%;
+}
+
+/* Dynamic viewport height keeps the shell above the browser toolbar on
+   mobile. Older browsers fall back to the 100% chain above. */
+@supports (height: 100dvh) {
+  html {
+    height: 100dvh;
+  }
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  height: 100%;
+}
+`;
+
+/**
+ * Custom document for the static web export.
+ *
+ * `viewport-fit=cover` lets the safe-area insets reach the app on notched
+ * devices, while the CSS height chain replaces the former 100vh shell that
+ * sat underneath the collapsible toolbar in mobile browsers.
+ */
+export default function Root({ children }: PropsWithChildren) {
+  // Required for static rendering: carries the document attributes and the
+  // injected asset nodes (including the web JS bundle) into the document.
+  const { bodyAttributes, bodyNodes, htmlAttributes, headNodes } = useServerDocumentContext();
+
+  return (
+    <html lang="en" {...htmlAttributes}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+        />
+        <ScrollViewStyleReset />
+        {headNodes}
+        <style dangerouslySetInnerHTML={{ __html: globalStyles }} />
+      </head>
+      <body {...bodyAttributes}>
+        {children}
+        {bodyNodes}
+      </body>
+    </html>
+  );
+}

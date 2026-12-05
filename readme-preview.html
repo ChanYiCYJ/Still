@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still — README preview</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#ffffff; color:#1f2328; font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif; }
+  .wrap { max-width: 1012px; margin: 0 auto; padding: 40px 32px 64px; }
+  .markdown-body h1, .markdown-body h2 { border-bottom:1px solid #d1d9e0b3; padding-bottom:.3em; }
+  .markdown-body h1 { font-size:2em; margin:.67em 0; font-weight:600; }
+  .markdown-body h2 { font-size:1.5em; margin-top:24px; font-weight:600; }
+  .markdown-body h3 { font-size:1.25em; margin-top:24px; font-weight:600; }
+  .markdown-body p { margin:0 0 16px; }
+  .markdown-body strong { font-weight:600; }
+  .markdown-body a { color:#0969da; text-decoration:none; }
+  .markdown-body a:hover { text-decoration:underline; }
+  .markdown-body ul { padding-left:2em; margin:0 0 16px; }
+  .markdown-body li { margin:.25em 0; }
+  .markdown-body code { background:#eff1f3; padding:.2em .4em; border-radius:6px; font:85%/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  .markdown-body pre { background:#f6f8fa; padding:16px; border-radius:6px; overflow:auto; margin:0 0 16px; }
+  .markdown-body pre code { background:none; padding:0; font-size:85%; }
+  .markdown-body blockquote { margin:0 0 16px; padding:0 1em; color:#59636e; border-left:.25em solid #d1d9e0; }
+  .markdown-body img { max-width:100%; }
+  .markdown-body table { border-collapse:collapse; margin:0 0 16px; }
+  .markdown-body th, .markdown-body td { border:1px solid #d1d9e0; padding:6px 13px; }
+  .markdown-body hr { height:.25em; background:#d1d9e0; border:0; margin:24px 0; }
+</style></head>
+<body><div class="wrap"><article class="markdown-body">
+<p align="center">
+  <img src="assets/brand/still-logo.png" alt="Still" width="230" />
+</p>
+
+<p align="center">
+  <strong>Design less. Feel more.</strong><br />
+  Still — A quiet space, anytime.
+</p>
+
+<p>Still is a quiet meditation, breathing, sleep and focus space built
+with Expo, React Native, Expo Router and TypeScript. The same
+application runs on Android, iOS and Web.</p>
+<h2 id="what-is-included">What is included</h2>
+<ul>
+<li>Free meditation and configurable breathing sessions.</li>
+<li>Eight real, bundled soundscapes with source and license
+details.</li>
+<li>A unified <code>expo-audio</code> player with play, pause, resume,
+seek, volume, loop, queue, sleep timer and recent listening.</li>
+<li>Personal MP3 and MP4 import, rename, favorite, play and delete
+controls.</li>
+<li>A local meditation calendar with month navigation, daily details and
+lightweight monthly totals.</li>
+<li>Light and dark palettes, a daily native reminder and local-only data
+management.</li>
+<li>Responsive mobile bottom navigation and a desktop Web sidebar.</li>
+</ul>
+<p>There is no account, backend, cloud sync, advertising, social feed or
+usage analytics.</p>
+<h2 id="run-locally">Run locally</h2>
+<p>Use a Node version supported by Expo SDK 58 (Node 24.3 or newer is
+recommended).</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> expo start</span></code></pre></div>
+<p>Then open the project in an Android/iOS development build or press
+<code>w</code> for Web. The native modules and background-audio
+configuration should be tested in a development or production native
+build rather than assumed to work in Expo Go.</p>
+<p>Useful commands:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run web          <span class="co"># Expo Web development server</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run android      <span class="co"># Expo server with Android launch</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run ios          <span class="co"># Expo server with iOS launch</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run typecheck    <span class="co"># Strict TypeScript checking</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run lint         <span class="co"># Expo ESLint configuration</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test             <span class="co"># Logic and validation tests</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build:web    <span class="co"># Production static Web export to dist/</span></span></code></pre></div>
+<p>To create native projects locally, use
+<code>npx expo run:android</code> or, on macOS,
+<code>npx expo run:ios</code>. Native projects are intentionally
+generated by Expo rather than maintained by hand in this repository.</p>
+<h2 id="project-structure">Project structure</h2>
+<pre class="text"><code>src/
+  app/                    Expo Router screens
+  components/             Shared quiet UI primitives and app shell
+  features/
+    audio/                Catalog, playback, import and library
+    breathing/            Breath animation and cycle calculations
+    calendar/               Calendar UI, session recording and date queries
+    notifications.ts      Native daily reminder
+  hooks/                  Theme selection
+  store/                  Zustand persisted state
+  constants/              Color and typography tokens
+  utils/                  Formatting helpers
+assets/
+  audio/                  Bundled MP3 files and licenses.json
+  brand/                  Original Still logo, symbol and icon sources
+  *.png                   App icons and favicon</code></pre>
+<p>Audio source handling is platform-specific:</p>
+<ul>
+<li><strong>Android/iOS:</strong> <code>expo-document-picker</code>
+selects MP3, MP4, M4A, WAV, AAC or OGG files. Each accepted file is
+copied into Still’s private <code>Paths.document/audio</code> directory.
+Temporary picker URIs are not retained as permanent storage.</li>
+<li><strong>Web:</strong> selected or dropped files are stored as blobs
+in the IndexedDB database <code>still-audio</code>, object store
+<code>files</code>. Playback creates object URLs from those persisted
+blobs, so imported audio does not depend on a temporary browser file
+URI.</li>
+<li>MP4 files are played through their audio track like any other
+imported sound. Files over 50 MB, empty files, duplicate files and
+unsupported formats are rejected with a per-file message. Browser
+storage quotas and codec support still apply.</li>
+<li>Deleting an imported track removes both its stored file/blob and its
+metadata. Clearing personal data also stops playback first.</li>
+</ul>
+<p>Metadata, favorites, recent listening, meditation records and
+settings are stored locally under the AsyncStorage key
+<code>still-local-v1</code>. On Web, AsyncStorage uses browser storage.
+Site-data deletion, private browsing policies or OS storage cleanup can
+remove local data; Still does not claim to back it up.</p>
+<p>Calendar entries are written when a player session ends, closes or
+completes. Audio sessions accumulate time only while the selected audio
+is actually playing; free meditation and breathing sessions accumulate
+only while running. Paused time is excluded, and sessions with less than
+10 seconds of effective meditation are not recorded. Each entry
+preserves its local calendar day, start/end timestamps, effective
+seconds, content title and source. Clearing personal data also clears
+this calendar history.</p>
+<h2 id="playback-and-platform-notes">Playback and platform notes</h2>
+<ul>
+<li>Still uses one shared <code>expo-audio</code> player to prevent
+simultaneous audio instances. A request-generation guard prevents a slow
+local-file load from replacing a newer track selection.</li>
+<li>Native background playback is enabled in <code>app.json</code>,
+recording permission is disabled, and lock-screen metadata is supplied
+where <code>expo-audio</code> supports it. Actual background and
+lock-screen behavior remains subject to OS policy and the native build
+configuration.</li>
+<li>Browser autoplay policies require a user gesture. Web background
+playback, media-session controls and codec support vary by browser;
+Still does not promise universal Web lock-screen controls.</li>
+<li>Native daily reminders are scheduled locally for 8:00 PM after
+permission is granted. The Web reminder switch is disabled because this
+implementation does not provide Web push notifications.</li>
+</ul>
+<h2 id="built-in-audio-acquisition-and-licenses">Built-in audio
+acquisition and licenses</h2>
+<p>The files in <code>assets/audio/</code> are real MP3s obtained from
+the listed source pages, not generated silence or placeholder URLs. They
+were decoded and duration-checked, then normalized to 44.1 kHz stereo
+MP3 at 80 kbps. The complete provenance record—including exact download
+URLs, measured durations and modification notes—is in <a
+href="assets/audio/licenses.json"><code>assets/audio/licenses.json</code></a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Still track</th>
+<th>Original work and author</th>
+<th>Source</th>
+<th>License</th>
+<th>Distributed edit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rain</td>
+<td>“20260531 Raining in Bangkok 01” — kijjaz</td>
+<td><a
+href="https://freesound.org/people/kijjaz/sounds/856405/">Freesound
+856405</a></td>
+<td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0
+1.0</a></td>
+<td>Public MP3 preview; opening 0:00–5:00 edit and 80 kbps
+transcode</td>
+</tr>
+<tr class="even">
+<td>Ocean</td>
+<td>“ocean waves at cabo da roca portugal.wav” — Ninochka</td>
+<td><a
+href="https://freesound.org/people/Ninochka/sounds/440712/">Freesound
+440712</a></td>
+<td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0
+1.0</a></td>
+<td>Complete public MP3 preview; 80 kbps transcode</td>
+</tr>
+<tr class="odd">
+<td>Forest</td>
+<td>“Forest Ambience 1.wav” — Fester993</td>
+<td><a
+href="https://freesound.org/people/Fester993/sounds/564436/">Freesound
+564436</a></td>
+<td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0
+1.0</a></td>
+<td>Complete public MP3 preview; 80 kbps transcode</td>
+</tr>
+<tr class="even">
+<td>Night</td>
+<td>“Ambience Night Rural Campground New Zeala” — robotjay</td>
+<td><a
+href="https://freesound.org/people/robotjay/sounds/518555/">Freesound
+518555</a></td>
+<td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0
+1.0</a></td>
+<td>Complete public MP3 preview; 80 kbps transcode</td>
+</tr>
+<tr class="odd">
+<td>Wind</td>
+<td>“winter ambience leaves, wind, crow, birds.wav” — lwdickens</td>
+<td><a
+href="https://freesound.org/people/lwdickens/sounds/263492/">Freesound
+263492</a></td>
+<td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0
+1.0</a></td>
+<td>Complete public MP3 preview; 80 kbps transcode</td>
+</tr>
+<tr class="even">
+<td>Soft Piano</td>
+<td>“Meditation Impromptu 01” — Kevin MacLeod</td>
+<td><a
+href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100163&amp;Search=Search">Incompetech,
+ISRC USUAN1100163</a></td>
+<td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY
+4.0</a></td>
+<td>Complete official MP3; 80 kbps transcode</td>
+</tr>
+<tr class="odd">
+<td>Ambient</td>
+<td>“Deliberate Thought” — Kevin MacLeod</td>
+<td><a
+href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100261&amp;Search=Search">Incompetech,
+ISRC USUAN1100261</a></td>
+<td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY
+4.0</a></td>
+<td>Complete official MP3; 80 kbps transcode</td>
+</tr>
+<tr class="even">
+<td>Deep Relaxation</td>
+<td>“Relaxing Piano Music” — Kevin MacLeod</td>
+<td><a
+href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075&amp;Search=Search">Incompetech,
+ISRC USUAN1500075</a></td>
+<td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY
+4.0</a></td>
+<td>Opening 0:00–4:00 excerpt; 80 kbps transcode</td>
+</tr>
+</tbody>
+</table>
+<h3 id="required-cc-by-attribution">Required CC BY attribution</h3>
+<p>The following notices must remain accessible with distributed
+versions of the corresponding audio:</p>
+<ul>
+<li>“Meditation Impromptu 01” by Kevin MacLeod (incompetech.com),
+licensed under <a
+href="https://creativecommons.org/licenses/by/4.0/">Creative Commons
+Attribution 4.0 International</a>. Transcoded to 80 kbps MP3.</li>
+<li>“Deliberate Thought” by Kevin MacLeod (incompetech.com), licensed
+under <a href="https://creativecommons.org/licenses/by/4.0/">Creative
+Commons Attribution 4.0 International</a>. Transcoded to 80 kbps
+MP3.</li>
+<li>“Relaxing Piano Music” by Kevin MacLeod (incompetech.com), licensed
+under <a href="https://creativecommons.org/licenses/by/4.0/">Creative
+Commons Attribution 4.0 International</a>. Opening 0:00–4:00 excerpt,
+transcoded to 80 kbps MP3.</li>
+</ul>
+<p>The same notices and source links are available from each built-in
+track’s more menu in the audio library. CC0 does not require
+attribution; its authors and sources are retained for provenance.</p>
+<h3 id="verifying-or-replacing-audio">Verifying or replacing audio</h3>
+<ol type="1">
+<li>Open the source page and confirm that the exact
+recording/composition—not merely the website generally—has an explicit
+license.</li>
+<li>Check commercial use, redistribution, attribution and modification
+terms in the linked license deed/legal code. Do not bundle material
+whose terms are unclear.</li>
+<li>Download only an authorized source file or public download/preview
+endpoint. Record its source and download URLs in
+<code>assets/audio/licenses.json</code>.</li>
+<li>Preserve required title, author, source, license and change notices
+in both that JSON record and
+<code>src/features/audio/catalog.ts</code>.</li>
+<li>Import the authorized file into <code>assets/audio/</code>, add its
+metadata to the catalog, decode-test it, then run typecheck, tests and
+all platform exports.</li>
+</ol>
+<p>Third-party sounds retain their respective licenses. Importing
+personal audio does not grant Still any rights to that content.</p>
+<h2 id="verification">Verification</h2>
+<p>The repository includes tests for audio validation, breathing cycles,
+calendar date queries and meditation recording. Before release, run:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run typecheck <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> run lint <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> test <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> run build:web</span></code></pre></div>
+<p>A successful bundle export verifies module/platform compilation, not
+every device capability. Native audio interruption, background playback,
+lock-screen controls, file-provider behavior and notifications should
+still be exercised on physical Android and iOS devices before store
+distribution.</p>
+<p><strong>Still. A quiet space, anytime.</strong></p>
+</article></div></body></html>
