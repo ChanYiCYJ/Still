@@ -1,4 +1,4 @@
-export type AudioCategory = 'Calm' | 'Sleep' | 'Focus' | 'Breathing' | 'Nature' | 'My Music';
+export type AudioCategory = 'Calm' | 'Sleep' | 'Focus' | 'Breathing' | 'Nature' | 'Noise' | 'Ambience' | 'My Music';
 export type AudioOrigin = 'builtin' | 'local';
 
 export type AudioTrack = {

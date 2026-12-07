@@ -8,6 +8,7 @@ import { ImportAudioButton } from '../../components/ImportAudioButton';
 import { QuietButton } from '../../components/QuietButton';
 import { QuietModal } from '../../components/QuietModal';
 import { useTheme } from '../../hooks/useTheme';
+import { fonts } from '../../constants/theme';
 import { trackDescription, trackTitle, useTranslation } from '../../i18n';
 import { useStillStore } from '../../store/useStillStore';
 import { useAudio } from './AudioProvider';
@@ -129,10 +130,10 @@ const styles = StyleSheet.create({
   list: { marginTop: 20 },
   rowWrap: { borderBottomWidth: StyleSheet.hairlineWidth },
   empty: { paddingVertical: 36, alignItems: 'flex-start', gap: 22 },
-  emptyText: { fontSize: 13, lineHeight: 21 },
-  meta: { fontSize: 12, lineHeight: 20, marginBottom: 24 },
-  error: { fontSize: 12, lineHeight: 18, marginBottom: 16 },
+  emptyText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 21 },
+  meta: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 20, marginBottom: 24 },
+  error: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginBottom: 16 },
   deleteButton: { marginTop: 8, alignSelf: 'flex-start' },
-  soundTitle: { fontSize: 18, fontWeight: '500', marginBottom: 12 },
-  description: { fontSize: 13, lineHeight: 21, marginBottom: 20 },
+  soundTitle: { fontFamily: fonts.semibold, fontSize: 18, marginBottom: 12 },
+  description: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 21, marginBottom: 20 },
 });

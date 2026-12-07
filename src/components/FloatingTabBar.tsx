@@ -13,7 +13,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { iconSize, radius, typography } from '../constants/theme';
+import { fonts, iconSize, radius, typography } from '../constants/theme';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
 
@@ -224,5 +224,5 @@ const styles = StyleSheet.create({
   },
   tabPressed: { opacity: 0.72 },
   label: { ...typography.caption, letterSpacing: 0.2 },
-  labelActive: { fontWeight: '600' },
+  labelActive: { fontFamily: fonts.semibold },
 });

@@ -18,7 +18,7 @@ import { MusicPreviewCard } from '../components/MusicPreviewCard';
 import { QuietButton } from '../components/QuietButton';
 import { SectionHeader } from '../components/SectionHeader';
 import { SurfaceCard } from '../components/SurfaceCard';
-import { layout, palette, serif, typography } from '../constants/theme';
+import { fonts, layout, palette, typography } from '../constants/theme';
 import { useAudio } from '../features/audio/AudioProvider';
 import { builtInTracks } from '../features/audio/catalog';
 import type { AudioTrack } from '../features/audio/types';
@@ -306,31 +306,31 @@ const styles = StyleSheet.create({
   focusInnerRoomy: { padding: 40 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brand: { ...typography.eyebrow, color: creamMuted, letterSpacing: 4 },
-  greeting: { color: cream, marginTop: 14 },
-  quote: { color: creamMuted, marginTop: 10, maxWidth: 430 },
-  cardDivider: { height: 1, backgroundColor: creamFaint, marginVertical: 26 },
-  focusEyebrow: { ...typography.eyebrow, color: creamMuted, marginBottom: 14 },
+  greeting: { color: cream, marginTop: 16 },
+  quote: { color: creamMuted, marginTop: 12, maxWidth: 440 },
+  cardDivider: { height: 1, backgroundColor: creamFaint, marginVertical: 28 },
+  focusEyebrow: { ...typography.eyebrow, color: creamMuted, marginBottom: 16 },
   focusTitle: { ...typography.heroTitle, color: cream },
   focusTitleCompact: typography.heroTitleCompact,
   focusMeta: { ...typography.auxiliary, color: creamMuted, marginTop: 12, letterSpacing: 0.3 },
   focusDescription: { ...typography.bodySmall, color: 'rgba(247, 246, 242, 0.74)', marginTop: 8, maxWidth: 380 },
-  minuteRow: { flexDirection: 'row', gap: 8, marginTop: 22 },
+  minuteRow: { flexDirection: 'row', gap: 10, marginTop: 24 },
   minutePill: {
-    minHeight: 34,
-    paddingHorizontal: 15,
+    minHeight: 36,
+    paddingHorizontal: 16,
     borderRadius: 999,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   minuteLabel: { ...typography.caption, letterSpacing: 0.4 },
-  beginButton: { alignSelf: 'flex-start', minHeight: 52, paddingHorizontal: 28, marginTop: 26 },
+  beginButton: { alignSelf: 'flex-start', minHeight: 54, paddingHorizontal: 30, marginTop: 28 },
   soundButton: {
     alignSelf: 'flex-start',
     maxWidth: 300,
-    minHeight: 42,
-    marginTop: 12,
-    paddingHorizontal: 16,
+    minHeight: 44,
+    marginTop: 14,
+    paddingHorizontal: 17,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: 'rgba(247, 246, 242, 0.24)',
@@ -341,10 +341,10 @@ const styles = StyleSheet.create({
   },
   soundTitle: { ...typography.bodySmall, flexShrink: 1, color: cream, letterSpacing: 0.1 },
   pressed: { opacity: 0.66 },
-  section: { marginTop: 40 },
-  cardRow: { gap: 10, paddingRight: 8 },
-  suggestHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 22, marginBottom: 10 },
+  section: { marginTop: 44 },
+  cardRow: { gap: 14, paddingRight: 8 },
+  suggestHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 26, marginBottom: 12 },
   suggestLabel: { ...typography.eyebrow, letterSpacing: 1.6 },
   suggestNote: { ...typography.auxiliary },
-  footer: { fontFamily: serif, fontStyle: 'italic', fontSize: 13, textAlign: 'center', marginTop: 48 },
+  footer: { fontFamily: fonts.medium, fontSize: 11.5, letterSpacing: 0.3, textAlign: 'center', marginTop: 52 },
 });

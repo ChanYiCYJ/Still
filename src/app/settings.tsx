@@ -11,7 +11,7 @@ import { QuietButton } from '../components/QuietButton';
 import { QuietModal } from '../components/QuietModal';
 import { QuietSlider } from '../components/QuietSlider';
 import { StillSwitch } from '../components/StillSwitch';
-import { serif } from '../constants/theme';
+import { fonts } from '../constants/theme';
 import { useAudio } from '../features/audio/AudioProvider';
 import { removeImportedAudio } from '../features/audio/importAudio';
 import {
@@ -226,6 +226,23 @@ export default function SettingsScreen() {
       <SettingsSection title={t('settings.yourAudio')} colors={colors}>
         <SettingRow icon={Library} title={t('settings.audioLibrary')} subtitle={t('settings.audioLibrarySubtitle')} colors={colors} onPress={() => router.push('/library')} />
         <ToggleRow icon={Repeat2} title={t('settings.loopAudio')} subtitle={t('settings.loopAudioSubtitle')} value={settings.loop} onChange={(loop) => updateSettings({ loop })} colors={colors} />
+        <View style={styles.volumeBlock}>
+          <View style={styles.volumeHeader}>
+            <View style={styles.rowCopy}>
+              <Text style={[styles.rowTitle, { color: colors.text }]}>{t('settings.volume')}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.secondary }]}>{t('settings.volumeSubtitle')}</Text>
+            </View>
+            <Text style={[styles.volumeValue, { color: colors.text }]}>{Math.round(settings.volume * 100)}%</Text>
+          </View>
+          <QuietSlider
+            value={settings.volume}
+            step={0.01}
+            onValueChange={(value) => updateSettings({ volume: value })}
+            color={colors.forest}
+            trackColor={colors.border}
+            accessibilityLabel={t('settings.volume')}
+          />
+        </View>
       </SettingsSection>
 
       <SettingsSection title={t('settings.meditation')} colors={colors}>
@@ -332,33 +349,36 @@ function BreathControl({ label, value, min, max, onChange }: { label: string; va
 
 const styles = StyleSheet.create({
   content: { paddingBottom: 148 },
-  message: { padding: 15, borderRadius: 12, fontSize: 12, lineHeight: 19, marginBottom: 24 },
-  section: { borderTopWidth: 1, paddingVertical: 30 },
-  sectionTitle: { fontFamily: serif, fontSize: 24, marginBottom: 24 },
+  message: { fontFamily: fonts.regular, padding: 15, borderRadius: 12, fontSize: 12.5, lineHeight: 20, marginBottom: 24 },
+  section: { borderTopWidth: 1, paddingVertical: 32 },
+  sectionTitle: { fontFamily: fonts.semibold, fontSize: 23, letterSpacing: -0.3, marginBottom: 26 },
   segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, maxWidth: 340 },
   segmentItem: { flex: 1, minHeight: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  segmentLabel: { fontSize: 12.5, fontWeight: '500' },
-  segmentLabelActive: { fontWeight: '600' },
+  segmentLabel: { fontFamily: fonts.medium, fontSize: 12.5 },
+  segmentLabelActive: { fontFamily: fonts.semibold },
   languageLabel: { marginTop: 26 },
   languageGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignSelf: 'flex-start', maxWidth: 480 },
   languageGroupCompact: { alignSelf: 'stretch', width: '100%', borderRadius: 18 },
   languageItem: { minHeight: 36, borderRadius: 999, paddingHorizontal: 15, alignItems: 'center', justifyContent: 'center' },
   languageItemCompact: { flexBasis: '44%', flexGrow: 1, minHeight: 44, paddingHorizontal: 10 },
-  languageText: { fontSize: 12.5, fontWeight: '500' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 },
+  languageText: { fontFamily: fonts.medium, fontSize: 12.5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 66 },
   rowCopy: { flex: 1, minWidth: 0 },
-  rowTitle: { fontSize: 13, fontWeight: '500' },
-  rowSubtitle: { fontSize: 11, lineHeight: 17, marginTop: 4 },
-  sectionNote: { fontSize: 10, lineHeight: 17, marginTop: 16, maxWidth: 620 },
-  controlLabel: { fontSize: 11, marginBottom: 12 },
+  rowTitle: { fontFamily: fonts.medium, fontSize: 13.5 },
+  rowSubtitle: { fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 18, marginTop: 4 },
+  sectionNote: { fontFamily: fonts.regular, fontSize: 10.5, lineHeight: 17, marginTop: 16, maxWidth: 620 },
+  controlLabel: { fontFamily: fonts.medium, fontSize: 11.5, letterSpacing: 0.2, marginBottom: 12 },
   breathingControl: { marginTop: 26, gap: 16 },
+  volumeBlock: { marginTop: 24, maxWidth: 440 },
+  volumeHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 2 },
+  volumeValue: { fontFamily: fonts.semibold, fontSize: 13, fontVariant: ['tabular-nums'], paddingTop: 1 },
   breathControl: { maxWidth: 440 },
   breathLabels: { flexDirection: 'row', justifyContent: 'space-between' },
-  breathValue: { fontSize: 11 },
+  breathValue: { fontFamily: fonts.medium, fontSize: 11.5 },
   disabled: { opacity: 0.5 },
-  dataCopy: { fontSize: 12, lineHeight: 20, marginBottom: 8, maxWidth: 600 },
-  about: { fontSize: 11, lineHeight: 19, marginTop: 20, maxWidth: 650 },
-  confirmCopy: { fontSize: 13, lineHeight: 21, marginBottom: 16 },
-  backupFacts: { fontSize: 12, lineHeight: 20, marginBottom: 16 },
-  backupWarning: { fontSize: 11, lineHeight: 18, marginBottom: 16 },
+  dataCopy: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 20, marginBottom: 8, maxWidth: 600 },
+  about: { fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 19, marginTop: 20, maxWidth: 650 },
+  confirmCopy: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 21, marginBottom: 16 },
+  backupFacts: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 20, marginBottom: 16 },
+  backupWarning: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 18, marginBottom: 16 },
 });

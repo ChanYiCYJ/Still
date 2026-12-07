@@ -11,6 +11,10 @@ export const backgroundSources: Record<BackgroundTheme, number> = {
   piano: require('../../../assets/images/backgrounds/piano.webp'),
   ambient: require('../../../assets/images/backgrounds/ambient.webp'),
   lake: require('../../../assets/images/backgrounds/lake.webp'),
+  fire: require('../../../assets/images/backgrounds/fire.webp'),
+  cafe: require('../../../assets/images/backgrounds/cafe.webp'),
+  train: require('../../../assets/images/backgrounds/train.webp'),
+  city: require('../../../assets/images/backgrounds/city.webp'),
 };
 
 export function backgroundSourceForTrack(track: AudioTrack | null) {

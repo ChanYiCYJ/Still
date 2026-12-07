@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
 import { iconSize, palette, radius, typography } from '../constants/theme';
 import { useTheme } from '../hooks/useTheme';
 
@@ -14,6 +15,7 @@ type Props = {
 
 export function QuietButton({ label, onPress, icon: Icon, variant = 'primary', disabled, style }: Props) {
   const { colors } = useTheme();
+  const [hovered, setHovered] = useState(false);
   const backgroundColor = variant === 'primary'
     ? colors.forest
     : variant === 'secondary'
@@ -32,9 +34,13 @@ export function QuietButton({ label, onPress, icon: Icon, variant = 'primary', d
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor, opacity: disabled ? 0.4 : pressed ? 0.72 : 1 },
+        variant !== 'text' && styles.solid,
+        { backgroundColor, opacity: disabled ? 0.4 : pressed ? 0.78 : 1 },
+        hovered && !disabled && Platform.OS === 'web' ? styles.hovered : null,
         style,
       ]}
     >
@@ -54,4 +60,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 9,
   },
+  solid: {
+    shadowColor: '#1F3A2D',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  hovered: {
+    transform: [{ translateY: -1 }],
+    ...(Platform.OS === 'web' ? { transitionProperty: 'transform, background-color', transitionDuration: '160ms' } : {}),
+  } as ViewStyle,
 });

@@ -84,6 +84,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   const [sleepTimerSeconds, setSleepTimerSeconds] = useState<number | null>(null);
   const player = useAudioPlayer(null, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
+  const playerRef = useRef(player);
   const volume = useStillStore((state) => state.settings.volume);
   const loop = useStillStore((state) => state.settings.loop);
   const markRecent = useStillStore((state) => state.markRecent);
@@ -91,10 +92,17 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   const updateTrackDuration = useStillStore((state) => state.updateTrackDuration);
   const queueRef = useRef(queue);
   const requestRef = useRef(0);
+  const volumeRef = useRef(volume);
+  const loopRef = useRef(loop);
+  const fadeRef = useRef(0);
 
   useEffect(() => {
     queueRef.current = queue;
   }, [queue]);
+
+  useEffect(() => {
+    playerRef.current = player;
+  }, [player]);
 
   useEffect(() => {
     void setAudioModeAsync({
@@ -105,33 +113,66 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // expo-audio exposes the native player as an intentionally mutable object.
-    // eslint-disable-next-line react-hooks/immutability
-    player.volume = volume;
-  }, [player, volume]);
+    volumeRef.current = volume;
+    playerRef.current.volume = volume;
+  }, [volume]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
-    player.loop = loop;
-  }, [player, loop]);
+    loopRef.current = loop;
+    playerRef.current.loop = loop;
+  }, [loop]);
+
+  /**
+   * A short equal-step fade used when sounds change. It keeps transitions
+   * calm and, just as importantly, lets us restore the stored volume on the
+   * freshly created media element that expo-audio's web `replace()` installs.
+   */
+  const fadeTo = useCallback((target: number, duration: number) => new Promise<void>((resolve) => {
+    const token = ++fadeRef.current;
+    const media = playerRef.current;
+    const start = media.volume;
+    const steps = Math.max(1, Math.round(duration / 16));
+    let step = 0;
+    const timer = setInterval(() => {
+      if (token !== fadeRef.current) {
+        clearInterval(timer);
+        resolve();
+        return;
+      }
+      step += 1;
+      const progress = Math.min(1, step / steps);
+      media.volume = Math.max(0, Math.min(1, start + (target - start) * progress));
+      if (progress >= 1) {
+        clearInterval(timer);
+        resolve();
+      }
+    }, 16);
+  }), []);
 
   const stop = useCallback(() => {
     requestRef.current += 1;
-    player.pause();
-    if (player.isLoaded) void player.seekTo(0);
-    player.clearLockScreenControls();
-    player.replace(null);
+    fadeRef.current += 1;
+    const media = playerRef.current;
+    media.pause();
+    if (media.isLoaded) void media.seekTo(0);
+    media.clearLockScreenControls();
+    media.replace(null);
     setCurrentTrack(null);
     setError(null);
     setQueue([]);
     setTimerEndsAt(null);
     setSleepTimerSeconds(null);
-  }, [player]);
+  }, []);
 
   const playTrack = useCallback(async (track: AudioTrack, nextQueue: AudioTrack[] = [track]) => {
+    const media = playerRef.current;
     if (currentTrack?.id === track.id) {
       setQueue(nextQueue.length ? nextQueue : [track]);
-      if (!status.playing) player.play();
+      if (!media.playing) {
+        media.volume = 0;
+        media.play();
+        void fadeTo(volumeRef.current, 220);
+      }
       return;
     }
     const request = ++requestRef.current;
@@ -142,8 +183,15 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
         : { uri: await getPlayableAudioUri(track), name: track.title };
       if (!playableSource) throw new Error(tNow('player.audioUnavailable'));
       if (request !== requestRef.current) return;
-      player.replace(playableSource);
-      player.setActiveForLockScreen(true, {
+      // Let the outgoing sound fall away before the new one begins.
+      if (media.playing) await fadeTo(0, 150);
+      if (request !== requestRef.current) return;
+      media.replace(playableSource);
+      // replace() builds a new media element (volume 1, loop false) on web,
+      // so every per-player setting has to be re-applied here.
+      media.volume = 0;
+      media.loop = loopRef.current;
+      media.setActiveForLockScreen(true, {
         title: trackTitle(track, tNow),
         artist: track.author ?? 'Still',
         albumTitle: tNow('player.album'),
@@ -151,12 +199,13 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
       });
       setQueue(nextQueue.length ? nextQueue : [track]);
       setCurrentTrack(track);
-      player.play();
+      media.play();
+      void fadeTo(volumeRef.current, 320);
       markRecent(track.id);
     } catch (caught) {
       if (request === requestRef.current) setError(caught instanceof Error ? caught.message : tNow('player.audioPlaybackFailed'));
     }
-  }, [currentTrack?.id, markRecent, player, status.playing]);
+  }, [currentTrack?.id, fadeTo, markRecent]);
 
   const next = useCallback(() => {
     if (!currentTrack) return;
@@ -216,11 +265,20 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
     playTrack,
     togglePlayback: () => {
       if (!currentTrack) return;
-      if (status.playing) player.pause();
-      else player.play();
+      const media = playerRef.current;
+      if (media.playing) {
+        void fadeTo(0, 140).then(() => media.pause());
+      } else {
+        media.volume = 0;
+        media.play();
+        void fadeTo(volumeRef.current, 220);
+      }
     },
     stop,
-    seekTo: async (seconds) => player.seekTo(Math.max(0, Math.min(seconds, status.duration || seconds))),
+    seekTo: async (seconds) => {
+      const media = playerRef.current;
+      await media.seekTo(Math.max(0, Math.min(seconds, status.duration || seconds)));
+    },
     next,
     previous,
     setVolume: (value) => updateSettings({ volume: Math.max(0, Math.min(1, value)) }),
@@ -230,7 +288,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
       setTimerEndsAt(minutes ? Date.now() + minutes * 60 * 1000 : null);
     },
     clearError: () => setError(null),
-  }), [currentTrack, status, error, sleepTimerSeconds, playTrack, stop, next, previous, updateSettings, loop, player]);
+  }), [currentTrack, status, error, sleepTimerSeconds, playTrack, stop, next, previous, updateSettings, loop, fadeTo]);
 
   return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;
 }

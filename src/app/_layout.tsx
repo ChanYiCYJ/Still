@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { Stack as NativeStack, router, usePathname } from 'expo-router';
 import {
   CardStyleInterpolators,
@@ -5,8 +6,9 @@ import {
   type StackCardInterpolationProps,
   type TransitionPreset,
 } from 'expo-router/js-stack';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Easing, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BackgroundLayer } from '../components/BackgroundLayer';
@@ -52,16 +54,29 @@ function quietCardStyle({ current, next }: StackCardInterpolationProps) {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Manrope_400Regular: require('../../assets/fonts/Manrope_400Regular.ttf'),
+    Manrope_500Medium: require('../../assets/fonts/Manrope_500Medium.ttf'),
+    Manrope_600SemiBold: require('../../assets/fonts/Manrope_600SemiBold.ttf'),
+    Manrope_700Bold: require('../../assets/fonts/Manrope_700Bold.ttf'),
+  });
+  const fontsReady = fontsLoaded || Boolean(fontError);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || !fontsReady) return;
+    void SplashScreen.hideAsync();
+  }, [fontsReady]);
+
   return (
     <SafeAreaProvider>
       <AudioProvider>
-        <AppNavigator />
+        <AppNavigator fontsReady={fontsReady} />
       </AudioProvider>
     </SafeAreaProvider>
   );
 }
 
-function AppNavigator() {
+function AppNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { colors, darkMode } = useTheme();
   const reducedMotion = useReducedMotion();
   const hydrated = useStoreHydration();
@@ -69,6 +84,7 @@ function AppNavigator() {
   const hasCompletedOnboarding = useStillStore((state) => state.hasCompletedOnboarding);
   const [dismissed, setDismissed] = useState(false);
   const showIntro = hydrated && !hasCompletedOnboarding && !dismissed && pathname !== '/promo';
+  const ready = hydrated && fontsReady;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -89,7 +105,7 @@ function AppNavigator() {
           }}
         />
       ) : null}
-      {!hydrated ? (
+      {!ready ? (
         <View style={[styles.veil, { backgroundColor: colors.background }]} />
       ) : null}
     </View>

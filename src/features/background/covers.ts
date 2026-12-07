@@ -17,6 +17,10 @@ export const coverSources: Record<BackgroundTheme, number> = {
   piano: require('../../../assets/images/covers/piano.webp'),
   ambient: require('../../../assets/images/covers/ambient.webp'),
   lake: require('../../../assets/images/covers/lake.webp'),
+  fire: require('../../../assets/images/covers/fire.webp'),
+  cafe: require('../../../assets/images/covers/cafe.webp'),
+  train: require('../../../assets/images/covers/train.webp'),
+  city: require('../../../assets/images/covers/city.webp'),
 };
 
 export function coverSourceForTrack(track: AudioTrack | null) {

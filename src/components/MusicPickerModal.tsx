@@ -16,9 +16,10 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, serif } from '../constants/theme';
+import { fonts, radius } from '../constants/theme';
+import { useAudio } from '../features/audio/AudioProvider';
 import { builtInTracks } from '../features/audio/catalog';
-import type { AudioTrack } from '../features/audio/types';
+import type { AudioCategory, AudioTrack } from '../features/audio/types';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
 import { useViewportHeight, useViewportWidth } from '../hooks/useViewport';
@@ -29,6 +30,8 @@ import { ImportAudioButton } from './ImportAudioButton';
 import { QuietButton } from './QuietButton';
 import { WebAudioDropZone } from './WebAudioDropZone';
 
+const groupOrder: AudioCategory[] = ['Nature', 'Noise', 'Ambience', 'Calm', 'Sleep', 'Focus', 'Breathing', 'My Music'];
+
 export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
   visible: boolean;
   onClose: () => void;
@@ -36,6 +39,7 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
 }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const audio = useAudio();
   const viewportWidth = useViewportWidth();
   const viewportHeight = useViewportHeight();
   const insets = useSafeAreaInsets();
@@ -48,6 +52,7 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
   const [search, setSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [opacity] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
   const [translation] = useState(() => new Animated.Value(0));
 
@@ -74,6 +79,26 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
         count: importedTracks.length,
       })
     : null;
+
+  // Browse by category until the visitor starts searching or filters.
+  const groups = useMemo(() => {
+    if (search.trim() || favoritesOnly) return null;
+    return groupOrder
+      .map((category) => ({ category, items: tracks.filter((track) => track.category === category) }))
+      .filter((group) => group.items.length > 0);
+  }, [tracks, search, favoritesOnly]);
+
+  const isPreviewing = (track: AudioTrack) =>
+    previewId === track.id && audio.currentTrack?.id === track.id && audio.status.playing;
+
+  const previewTrack = (track: AudioTrack) => {
+    if (audio.currentTrack?.id === track.id) {
+      audio.togglePlayback();
+    } else {
+      void audio.playTrack(track, [track]);
+    }
+    setPreviewId(track.id);
+  };
 
   useEffect(() => {
     if (!visible) return;
@@ -238,9 +263,35 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
                 nestedScrollEnabled
               >
                 <View>
-                  {tracks.map((track) => (
-                    <AudioRow key={track.id} track={track} onPress={() => selectTrack(track)} />
-                  ))}
+                  {groups
+                    ? groups.map((group) => (
+                        <View key={group.category} style={styles.groupSection}>
+                          <View style={styles.groupHeader}>
+                            <Text style={[styles.groupTitle, { color: colors.secondary }]}>{categoryLabel(group.category, t)}</Text>
+                            <View style={[styles.groupLine, { backgroundColor: colors.border }]} />
+                            <Text style={[styles.groupCount, { color: colors.secondary }]}>{group.items.length}</Text>
+                          </View>
+                          {group.items.map((track) => (
+                            <AudioRow
+                              key={track.id}
+                              track={track}
+                              showCategory={false}
+                              onPress={() => selectTrack(track)}
+                              onPreview={() => previewTrack(track)}
+                              previewing={isPreviewing(track)}
+                            />
+                          ))}
+                        </View>
+                      ))
+                    : tracks.map((track) => (
+                        <AudioRow
+                          key={track.id}
+                          track={track}
+                          onPress={() => selectTrack(track)}
+                          onPreview={() => previewTrack(track)}
+                          previewing={isPreviewing(track)}
+                        />
+                      ))}
                   {!tracks.length ? (
                     <Text style={[styles.empty, { color: colors.secondary }]}>
                       {favoritesOnly && !search ? t('musicPicker.emptyFavorites') : t('musicPicker.emptySearch')}
@@ -287,7 +338,7 @@ const styles = StyleSheet.create({
   grabberArea: { height: 30, alignItems: 'center', justifyContent: 'center' },
   grabber: { width: 38, height: 4, borderRadius: 2 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 16, paddingBottom: 18 },
-  title: { fontFamily: serif, fontSize: 28, letterSpacing: -0.5 },
+  title: { fontFamily: fonts.semibold, fontSize: 27, letterSpacing: -0.6 },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -298,22 +349,27 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
   },
-  searchInput: { flex: 1, minWidth: 0, fontSize: 13, paddingVertical: 0, outlineWidth: 0 },
+  searchInput: { flex: 1, minWidth: 0, fontFamily: fonts.regular, fontSize: 13.5, paddingVertical: 0, outlineWidth: 0 },
   clearButton: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   pressedSoft: { opacity: 0.55 },
-  filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 6 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 },
   favoriteFilter: { minHeight: 36, borderRadius: radius.pill, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  filterText: { fontSize: 12, fontWeight: '500' },
-  resultCount: { fontSize: 11 },
+  filterText: { fontFamily: fonts.medium, fontSize: 12 },
+  resultCount: { fontFamily: fonts.regular, fontSize: 11 },
+  groupSection: { marginBottom: 10 },
+  groupHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16, marginBottom: 2 },
+  groupTitle: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 1.6, textTransform: 'uppercase' },
+  groupLine: { flex: 1, height: StyleSheet.hairlineWidth },
+  groupCount: { fontFamily: fonts.medium, fontSize: 10.5, fontVariant: ['tabular-nums'] },
   body: { flexShrink: 1 },
   bodyContent: { paddingBottom: 12 },
-  empty: { fontSize: 13, lineHeight: 20, paddingVertical: 28 },
+  empty: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 20, paddingVertical: 28 },
   libraryEntry: { borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 22, marginTop: 16, gap: 16 },
   libraryHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   libraryCopy: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 160 },
   libraryIcon: { width: 20, height: 20, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   libraryText: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  libraryTitle: { fontFamily: serif, fontSize: 20, lineHeight: 26 },
-  libraryDescription: { fontSize: 11, lineHeight: 18, marginTop: 4 },
+  libraryTitle: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 },
+  libraryDescription: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 18, marginTop: 4 },
   importActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
 });

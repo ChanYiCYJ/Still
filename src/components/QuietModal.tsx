@@ -1,7 +1,7 @@
 import { X } from 'lucide-react-native';
 import { useEffect, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { radius, serif } from '../constants/theme';
+import { fonts, radius } from '../constants/theme';
 import { useTranslation } from '../i18n';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: '#00000055', alignItems: 'center', justifyContent: 'center', padding: 20 },
   dialog: { width: '100%', maxWidth: 480, borderRadius: radius.lg, padding: 24, maxHeight: '90%' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
-  title: { fontFamily: serif, fontSize: 26, flex: 1 },
+  title: { fontFamily: fonts.semibold, fontSize: 25, letterSpacing: -0.4, flex: 1 },
 });

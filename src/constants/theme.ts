@@ -78,9 +78,20 @@ export const darkColors: Colors = {
 };
 
 // ---------------------------------------------------------------------------
-// Typography — one scale, shared by every screen.
-// Serif for titles and quiet emphasis, sans for reading.
+// Typography — Manrope for every Latin glyph, with the platform's own CJK
+// font stepping in for Chinese so mixed copy still reads naturally.
+// Display / Heading / Body / Caption / Label share one weight ladder:
+// 700 for tiny uppercase labels, 600 for titles and labels, 500 for meta,
+// 400 for reading. Nothing relies on synthetic bolding.
 // ---------------------------------------------------------------------------
+export const fonts = {
+  regular: 'Manrope_400Regular',
+  medium: 'Manrope_500Medium',
+  semibold: 'Manrope_600SemiBold',
+  bold: 'Manrope_700Bold',
+} as const;
+
+// Retained for the standalone promo artwork page.
 export const serif = Platform.select({
   ios: 'Georgia',
   android: 'serif',
@@ -97,27 +108,53 @@ export const typography: Record<
   | 'sectionTitle'
   | 'cardTitle'
   | 'body'
+  | 'bodyMedium'
   | 'bodySmall'
   | 'auxiliary'
   | 'caption'
   | 'eyebrow'
-  | 'button',
+  | 'label'
+  | 'button'
+  | 'numeric',
   TextStyle
 > = {
-  greeting: { fontFamily: serif, fontSize: 40, lineHeight: 50, letterSpacing: -1 },
-  pageTitle: { fontFamily: serif, fontSize: 34, lineHeight: 42, letterSpacing: -0.8 },
-  pageTitleCompact: { fontFamily: serif, fontSize: 28, lineHeight: 36, letterSpacing: -0.6 },
-  heroTitle: { fontFamily: serif, fontSize: 42, lineHeight: 50, letterSpacing: -1 },
-  heroTitleCompact: { fontFamily: serif, fontSize: 32, lineHeight: 40, letterSpacing: -0.8 },
-  sectionTitle: { fontFamily: serif, fontSize: 24, lineHeight: 31, letterSpacing: -0.4 },
-  cardTitle: { fontFamily: serif, fontSize: 20, lineHeight: 27, letterSpacing: -0.2 },
-  body: { fontSize: 14, lineHeight: 23 },
-  bodySmall: { fontSize: 13, lineHeight: 21 },
-  auxiliary: { fontSize: 11, lineHeight: 18 },
-  caption: { fontSize: 10, lineHeight: 16 },
-  eyebrow: { fontSize: 9, lineHeight: 16, letterSpacing: 2.2, fontWeight: '600' },
-  button: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.1 },
+  greeting: { fontFamily: fonts.semibold, fontSize: 38, lineHeight: 48, letterSpacing: -1.1 },
+  pageTitle: { fontFamily: fonts.semibold, fontSize: 33, lineHeight: 41, letterSpacing: -0.9 },
+  pageTitleCompact: { fontFamily: fonts.semibold, fontSize: 27, lineHeight: 35, letterSpacing: -0.6 },
+  heroTitle: { fontFamily: fonts.semibold, fontSize: 40, lineHeight: 48, letterSpacing: -1.2 },
+  heroTitleCompact: { fontFamily: fonts.semibold, fontSize: 31, lineHeight: 39, letterSpacing: -0.8 },
+  sectionTitle: { fontFamily: fonts.semibold, fontSize: 23, lineHeight: 30, letterSpacing: -0.4 },
+  cardTitle: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 },
+  body: { fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 24 },
+  bodyMedium: { fontFamily: fonts.medium, fontSize: 14.5, lineHeight: 24 },
+  bodySmall: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 21 },
+  auxiliary: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 18 },
+  caption: { fontFamily: fonts.medium, fontSize: 10.5, lineHeight: 16, letterSpacing: 0.2 },
+  eyebrow: { fontFamily: fonts.bold, fontSize: 10, lineHeight: 16, letterSpacing: 2 },
+  label: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, letterSpacing: 0.1 },
+  button: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20, letterSpacing: 0.15 },
+  numeric: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 40, letterSpacing: 0.5, fontVariant: ['tabular-nums'] },
 };
+
+// ---------------------------------------------------------------------------
+// Elevation — two quiet levels, enough to lift cards off the paper.
+// ---------------------------------------------------------------------------
+export const shadows = {
+  card: {
+    shadowColor: '#1F3A2D',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.06,
+    shadowRadius: 24,
+    elevation: 3,
+  },
+  soft: {
+    shadowColor: '#1F3A2D',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+} as const;
 
 // ---------------------------------------------------------------------------
 // Spacing — page margins, section rhythm, card padding, icon gaps.

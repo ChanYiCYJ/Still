@@ -19,6 +19,20 @@ body {
   margin: 0;
   overflow: hidden;
   overscroll-behavior-y: none;
+  font-family: 'Manrope_400Regular', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(166, 181, 160, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(101, 117, 97, 0.55);
+  outline-offset: 3px;
 }
 
 #root {

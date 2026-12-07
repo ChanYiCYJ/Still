@@ -28,6 +28,8 @@ export const zhCN: Dictionary = {
     favoriteAdd: '喜欢这个声音',
     favoriteRemove: '取消喜欢',
     openTrack: '打开 {title}',
+    preview: '试听 {title}',
+    pausePreview: '暂停试听 {title}',
     moreOptions: '{title} 的更多选项',
   },
   nav: {
@@ -259,6 +261,8 @@ export const zhCN: Dictionary = {
     focus: '专注',
     breathing: '呼吸',
     nature: '自然',
+    noise: '白噪声',
+    ambience: '沉浸环境',
     myMusic: '我的声音',
   },
   music: {
@@ -282,6 +286,50 @@ export const zhCN: Dictionary = {
       'builtin-wind': {
         title: '风',
         description: '冬日的风穿过枝头，落叶轻轻相碰。',
+      },
+      'builtin-thunderstorm': {
+        title: '雷雨',
+        description: '雨声连绵，远处的雷声缓缓滚过。',
+      },
+      'builtin-river': {
+        title: '溪流',
+        description: '清澈的溪水漫过小石子，一直向前。',
+      },
+      'builtin-white-noise': {
+        title: '白噪声',
+        description: '均匀的全频噪声，让嘈杂的房间安静下来。',
+      },
+      'builtin-pink-noise': {
+        title: '粉红噪声',
+        description: '高频更柔和，适合长时间聆听与入睡。',
+      },
+      'builtin-brown-noise': {
+        title: '棕色噪声',
+        description: '低沉浑厚的噪声，帮思绪慢慢落回原处。',
+      },
+      'builtin-fan': {
+        title: '风扇',
+        description: '夏夜里床畔风扇平稳的转动声。',
+      },
+      'builtin-air-conditioner': {
+        title: '空调',
+        description: '低而稳定的室内底噪，让空间显得更安静。',
+      },
+      'builtin-fireplace': {
+        title: '壁炉',
+        description: '余烬、轻脆的噼啪声，和一个温暖的夜晚。',
+      },
+      'builtin-cafe': {
+        title: '咖啡馆',
+        description: '低声的交谈与远处的杯碟，像午后的咖啡馆。',
+      },
+      'builtin-train': {
+        title: '火车',
+        description: '夜行列车缓缓向前，铁轨在身下轻响。',
+      },
+      'builtin-city': {
+        title: '远处城市',
+        description: '城市在很远的地方呼吸，被夜色柔化。',
       },
       'builtin-piano': {
         title: '轻柔钢琴',
@@ -321,6 +369,8 @@ export const zhCN: Dictionary = {
     audioLibrarySubtitle: '管理你的声音与添加内容',
     loopAudio: '循环播放',
     loopAudioSubtitle: '重复当前的声音风景',
+    volume: '音量',
+    volumeSubtitle: '作用于 Still 中所有声音',
     meditation: '静心',
     defaultLength: '默认静心时长',
     breathingRhythm: '呼吸节奏 · 自然、轻柔、均衡可在播放器中选择',

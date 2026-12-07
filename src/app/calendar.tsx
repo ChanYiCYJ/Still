@@ -6,7 +6,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { AppShell } from '../components/AppShell';
 import { IconButton } from '../components/IconButton';
 import { QuietButton } from '../components/QuietButton';
-import { serif } from '../constants/theme';
+import { fonts } from '../constants/theme';
 import { CalendarMonth } from '../features/calendar/CalendarMonth';
 import { builtInTracks } from '../features/audio/catalog';
 import {
@@ -212,31 +212,31 @@ function StatRing({ value, label }: { value: string; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  pageHeader: { marginBottom: 22 },
-  pageTitle: { fontFamily: serif, fontSize: 28, lineHeight: 35, letterSpacing: -0.5 },
-  pageSubtitle: { fontSize: 12.5, lineHeight: 19, marginTop: 6 },
-  monthHeader: { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 20 },
+  pageHeader: { marginBottom: 24 },
+  pageTitle: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 35, letterSpacing: -0.6 },
+  pageSubtitle: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 20, marginTop: 7 },
+  monthHeader: { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 22 },
   monthCopy: { flexShrink: 1, minWidth: 0 },
-  monthTitle: { fontFamily: serif, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  monthTitle: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
   monthActions: { flexDirection: 'row', alignItems: 'center', gap: 0, flexShrink: 0 },
-  statsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24, marginBottom: 26 },
+  statsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 26, marginBottom: 28 },
   stat: { alignItems: 'center', gap: 8, minWidth: 78 },
   statRing: { width: 76, height: 76, borderRadius: 38, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   statHalo: { position: 'absolute', width: 58, height: 58, borderRadius: 29 },
-  statValue: { fontFamily: serif, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, fontVariant: ['tabular-nums'], textAlign: 'center' },
-  statLabel: { fontSize: 10.5, letterSpacing: 0.2 },
-  dayDetails: { marginTop: 26, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 18 },
-  dayHead: { gap: 4 },
-  dayTitle: { fontFamily: serif, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
-  daySummary: { fontSize: 12 },
+  statValue: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, fontVariant: ['tabular-nums'], textAlign: 'center' },
+  statLabel: { fontFamily: fonts.medium, fontSize: 10.5, letterSpacing: 0.2 },
+  dayDetails: { marginTop: 28, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 20 },
+  dayHead: { gap: 5 },
+  dayTitle: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
+  daySummary: { fontFamily: fonts.regular, fontSize: 12 },
   records: { marginTop: 10 },
-  recordRow: { flexDirection: 'row', alignItems: 'center', gap: 18, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 13 },
+  recordRow: { flexDirection: 'row', alignItems: 'center', gap: 18, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
   recordCopy: { flex: 1, minWidth: 0 },
-  recordTitle: { fontSize: 13.5 },
-  recordMeta: { fontSize: 11, lineHeight: 16, marginTop: 2 },
-  recordDuration: { fontSize: 12, fontVariant: ['tabular-nums'] },
+  recordTitle: { fontFamily: fonts.medium, fontSize: 13.5 },
+  recordMeta: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 16, marginTop: 3 },
+  recordDuration: { fontFamily: fonts.medium, fontSize: 12, fontVariant: ['tabular-nums'] },
   emptyDay: { alignItems: 'flex-start' },
-  emptyTitle: { fontSize: 13.5, marginTop: 6 },
-  emptyCopy: { fontSize: 12, lineHeight: 18, maxWidth: 470, marginTop: 4 },
+  emptyTitle: { fontFamily: fonts.medium, fontSize: 13.5, marginTop: 6 },
+  emptyCopy: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 19, maxWidth: 470, marginTop: 4 },
   beginButton: { marginTop: 10, marginLeft: -18 },
 });

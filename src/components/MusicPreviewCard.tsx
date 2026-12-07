@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { serif } from '../constants/theme';
+import { fonts } from '../constants/theme';
 import { coverSourceForTrack } from '../features/background/covers';
 import type { AudioTrack } from '../features/audio/types';
 import { useTheme } from '../hooks/useTheme';
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   card: { gap: 0 },
   imageWrap: { width: '100%', aspectRatio: 4 / 3, borderRadius: 16, overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
-  title: { fontFamily: serif, fontSize: 14.5, lineHeight: 20, letterSpacing: -0.1, marginTop: 8 },
-  meta: { fontSize: 10.5, lineHeight: 15, marginTop: 2, fontVariant: ['tabular-nums'] },
+  title: { fontFamily: fonts.medium, fontSize: 14.5, lineHeight: 20, letterSpacing: -0.1, marginTop: 8 },
+  meta: { fontFamily: fonts.regular, fontSize: 10.5, lineHeight: 15, marginTop: 3, fontVariant: ['tabular-nums'] },
   pressed: { opacity: 0.66 },
 });

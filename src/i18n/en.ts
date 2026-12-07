@@ -28,6 +28,8 @@ export const en = {
     favoriteAdd: 'Add to favorites',
     favoriteRemove: 'Remove from favorites',
     openTrack: 'Open {title}',
+    preview: 'Preview {title}',
+    pausePreview: 'Pause preview of {title}',
     moreOptions: 'More options for {title}',
   },
   nav: {
@@ -259,6 +261,8 @@ export const en = {
     focus: 'Focus',
     breathing: 'Breathing',
     nature: 'Nature',
+    noise: 'Noise',
+    ambience: 'Ambience',
     myMusic: 'My Music',
   },
   music: {
@@ -282,6 +286,50 @@ export const en = {
       'builtin-wind': {
         title: 'Wind',
         description: 'Winter leaves and wind with crows and other birds nearby.',
+      },
+      'builtin-thunderstorm': {
+        title: 'Thunderstorm',
+        description: 'Distant thunder rolling through a steady curtain of rain.',
+      },
+      'builtin-river': {
+        title: 'River',
+        description: 'A clear stream running over small stones, never the same twice.',
+      },
+      'builtin-white-noise': {
+        title: 'White Noise',
+        description: 'Even, full-spectrum noise to soften a busy room.',
+      },
+      'builtin-pink-noise': {
+        title: 'Pink Noise',
+        description: 'Softer highs than white noise, easy to leave on for hours.',
+      },
+      'builtin-brown-noise': {
+        title: 'Brown Noise',
+        description: 'A deep, low hush that settles racing thoughts.',
+      },
+      'builtin-fan': {
+        title: 'Fan',
+        description: 'The steady whir of a bedside fan on a warm night.',
+      },
+      'builtin-air-conditioner': {
+        title: 'Air Conditioner',
+        description: 'A low, constant room hum that makes a space feel still.',
+      },
+      'builtin-fireplace': {
+        title: 'Fireplace',
+        description: 'Embers, soft crackles and a warm evening hush.',
+      },
+      'builtin-cafe': {
+        title: 'Café',
+        description: 'Quiet chatter and distant cups in a calm afternoon café.',
+      },
+      'builtin-train': {
+        title: 'Train',
+        description: 'A slow night train, rails ticking softly beneath.',
+      },
+      'builtin-city': {
+        title: 'Distant City',
+        description: 'A city breathing far below, softened by night air.',
       },
       'builtin-piano': {
         title: 'Soft Piano',
@@ -321,6 +369,8 @@ export const en = {
     audioLibrarySubtitle: 'Manage your sounds and imports',
     loopAudio: 'Loop audio',
     loopAudioSubtitle: 'Repeat the current soundscape',
+    volume: 'Volume',
+    volumeSubtitle: 'Applies to every sound in Still',
     meditation: 'Meditation',
     defaultLength: 'Default meditation length',
     breathingRhythm: 'Breathing rhythm · Natural, Gentle and Balanced presets live in the player',

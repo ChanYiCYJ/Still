@@ -27,7 +27,7 @@ export type StillSettings = {
 const defaultSettings: StillSettings = {
   defaultMinutes: 10,
   breathing: { inhale: 4, hold: 2, exhale: 6 },
-  volume: 0.7,
+  volume: 0.85,
   loop: false,
   darkMode: false,
   themePreference: 'system',
@@ -143,7 +143,7 @@ export const useStillStore = create<StillState>()(
     {
       name: 'still-local-v1',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         const cleaned = { ...(persisted as Record<string, unknown>) };
         // Bilibili links were removed; drop them from older persisted state.
@@ -156,6 +156,12 @@ export const useStillStore = create<StillState>()(
         }
         if (!next.settings) return next as StillState;
         let settings = next.settings;
+        if (version < 6 && settings.volume === 0.7) {
+          // 0.7 was the old hard-coded default and the web build felt quiet,
+          // so lift those installs to the new default. Any other value is a
+          // deliberate choice and is kept untouched.
+          settings = { ...settings, volume: 0.85 };
+        }
         if (version < 2 && !settings.themePreference) {
           // Everyone who had the old Dark mode switch keeps the look they chose.
           settings = {

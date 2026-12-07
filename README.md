@@ -16,7 +16,7 @@ Still is a quiet meditation, breathing, sleep and focus space built with Expo, R
 ## What is included
 
 - Free meditation and configurable breathing sessions.
-- Eight real, bundled soundscapes with source and license details.
+- Nineteen bundled soundscapes — eight licensed field recordings and three CC BY compositions, plus eleven original procedural ambiences — with source and license details.
 - A unified `expo-audio` player with play, pause, resume, seek, volume, loop, queue, sleep timer and recent listening.
 - Personal MP3 and MP4 import, rename, favorite, play and delete controls.
 - A local meditation calendar with month navigation, daily details and lightweight monthly totals.
@@ -91,26 +91,30 @@ Calendar entries are written when a player session ends, closes or completes. Au
 
 ## Built-in audio acquisition and licenses
 
-The files in `assets/audio/` are real MP3s obtained from the listed source pages, not generated silence or placeholder URLs. They were decoded and duration-checked, then normalized to 44.1 kHz stereo MP3 at 80 kbps. The complete provenance record—including exact download URLs, measured durations and modification notes—is in [`assets/audio/licenses.json`](assets/audio/licenses.json).
+The files in `assets/audio/` are real MP3s, not generated silence or placeholder URLs. The licensed recordings/compositions were decoded and duration-checked; the eleven procedural ambiences were synthesized for Still from stochastic noise models. Every built-in track is normalized to 44.1 kHz stereo MP3 at 96 kbps and loudness-matched to roughly −18 LUFS integrated with a −1.5 dB true-peak ceiling, so switching sounds never jumps in volume. The complete provenance record—including exact download URLs, measured durations and modification notes—is in [`assets/audio/licenses.json`](assets/audio/licenses.json).
 
 | Still track | Original work and author | Source | License | Distributed edit |
 | --- | --- | --- | --- | --- |
-| Rain | “20260531 Raining in Bangkok 01” — kijjaz | [Freesound 856405](https://freesound.org/people/kijjaz/sounds/856405/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Public MP3 preview; opening 0:00–5:00 edit and 80 kbps transcode |
-| Ocean | “ocean waves at cabo da roca portugal.wav” — Ninochka | [Freesound 440712](https://freesound.org/people/Ninochka/sounds/440712/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 80 kbps transcode |
-| Forest | “Forest Ambience 1.wav” — Fester993 | [Freesound 564436](https://freesound.org/people/Fester993/sounds/564436/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 80 kbps transcode |
-| Night | “Ambience Night Rural Campground New Zeala” — robotjay | [Freesound 518555](https://freesound.org/people/robotjay/sounds/518555/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 80 kbps transcode |
-| Wind | “winter ambience leaves, wind, crow, birds.wav” — lwdickens | [Freesound 263492](https://freesound.org/people/lwdickens/sounds/263492/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 80 kbps transcode |
-| Soft Piano | “Meditation Impromptu 01” — Kevin MacLeod | [Incompetech, ISRC USUAN1100163](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100163&Search=Search) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Complete official MP3; 80 kbps transcode |
-| Ambient | “Deliberate Thought” — Kevin MacLeod | [Incompetech, ISRC USUAN1100261](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100261&Search=Search) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Complete official MP3; 80 kbps transcode |
-| Deep Relaxation | “Relaxing Piano Music” — Kevin MacLeod | [Incompetech, ISRC USUAN1500075](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075&Search=Search) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Opening 0:00–4:00 excerpt; 80 kbps transcode |
+| Rain | “20260531 Raining in Bangkok 01” — kijjaz | [Freesound 856405](https://freesound.org/people/kijjaz/sounds/856405/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Public MP3 preview; opening 0:00–5:00 edit and 96 kbps transcode |
+| Ocean | “ocean waves at cabo da roca portugal.wav” — Ninochka | [Freesound 440712](https://freesound.org/people/Ninochka/sounds/440712/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 96 kbps transcode |
+| Forest | “Forest Ambience 1.wav” — Fester993 | [Freesound 564436](https://freesound.org/people/Fester993/sounds/564436/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 96 kbps transcode |
+| Night | “Ambience Night Rural Campground New Zeala” — robotjay | [Freesound 518555](https://freesound.org/people/robotjay/sounds/518555/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 96 kbps transcode |
+| Wind | “winter ambience leaves, wind, crow, birds.wav” — lwdickens | [Freesound 263492](https://freesound.org/people/lwdickens/sounds/263492/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Complete public MP3 preview; 96 kbps transcode |
+| Soft Piano | “Meditation Impromptu 01” — Kevin MacLeod | [Incompetech, ISRC USUAN1100163](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100163&Search=Search) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Complete official MP3; 96 kbps transcode |
+| Ambient | “Deliberate Thought” — Kevin MacLeod | [Incompetech, ISRC USUAN1100261](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100261&Search=Search) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Complete official MP3; 96 kbps transcode |
+| Deep Relaxation | “Relaxing Piano Music” — Kevin MacLeod | [Incompetech, ISRC USUAN1500075](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075&Search=Search) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Opening 0:00–4:00 excerpt; 96 kbps transcode |
+
+### Original procedural ambiences
+
+The following tracks contain no third-party recordings. Each is a 180-second stereo loop synthesized in-house from stochastic noise and event models, with the final three seconds crossfaded into the head for seamless looping, then encoded at 96 kbps and loudness-normalized. They are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): Thunderstorm, River, White Noise, Pink Noise, Brown Noise, Fan, Air Conditioner, Fireplace, Café, Train and Distant City.
 
 ### Required CC BY attribution
 
 The following notices must remain accessible with distributed versions of the corresponding audio:
 
-- “Meditation Impromptu 01” by Kevin MacLeod (incompetech.com), licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Transcoded to 80 kbps MP3.
-- “Deliberate Thought” by Kevin MacLeod (incompetech.com), licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Transcoded to 80 kbps MP3.
-- “Relaxing Piano Music” by Kevin MacLeod (incompetech.com), licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Opening 0:00–4:00 excerpt, transcoded to 80 kbps MP3.
+- “Meditation Impromptu 01” by Kevin MacLeod (incompetech.com), licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Transcoded to 96 kbps MP3 and loudness-normalized.
+- “Deliberate Thought” by Kevin MacLeod (incompetech.com), licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Transcoded to 96 kbps MP3 and loudness-normalized.
+- “Relaxing Piano Music” by Kevin MacLeod (incompetech.com), licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Opening 0:00–4:00 excerpt, transcoded to 96 kbps MP3 and loudness-normalized.
 
 The same notices and source links are available from each built-in track’s more menu in the audio library. CC0 does not require attribution; its authors and sources are retained for provenance.
 

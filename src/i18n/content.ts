@@ -8,6 +8,8 @@ const categoryKeys: Record<AudioCategory, string> = {
   Focus: 'focus',
   Breathing: 'breathing',
   Nature: 'nature',
+  Noise: 'noise',
+  Ambience: 'ambience',
   'My Music': 'myMusic',
 };
 

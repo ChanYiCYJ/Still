@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, usePathname } from 'expo-router';
-import { iconSize, layout, radius, serif, typography } from '../constants/theme';
+import { fonts, iconSize, layout, radius, typography } from '../constants/theme';
 import { useTranslation } from '../i18n';
 import { useTheme } from '../hooks/useTheme';
 import { useIsDesktop, useViewportHeight } from '../hooks/useViewport';
@@ -111,12 +111,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', minHeight: 0 },
   sidebar: { width: layout.sidebarWidth, paddingHorizontal: 26, paddingVertical: 32, borderRightWidth: StyleSheet.hairlineWidth },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brand: { ...typography.cardTitle, fontFamily: serif, fontSize: 30, lineHeight: 36, letterSpacing: -0.7 },
+  brand: { fontFamily: fonts.semibold, fontSize: 29, lineHeight: 35, letterSpacing: -0.8 },
   tagline: { ...typography.auxiliary, marginTop: 8, letterSpacing: 0.25 },
   sideLinks: { gap: 8, marginTop: 64 },
   sideLink: { minHeight: 46, borderRadius: radius.control, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 13 },
-  sideLabel: { fontSize: 14 },
-  sideFoot: { marginTop: 'auto', fontFamily: serif, fontStyle: 'italic', fontSize: 13 },
+  sideLabel: { fontFamily: fonts.medium, fontSize: 14 },
+  sideFoot: { marginTop: 'auto', fontFamily: fonts.regular, fontSize: 11.5, letterSpacing: 0.2 },
   main: { flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' },
   scroll: { flex: 1, minHeight: 0 },
   content: {

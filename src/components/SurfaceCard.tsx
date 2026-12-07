@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { palette, radius as radiusTokens, type Colors } from '../constants/theme';
+import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { palette, radius as radiusTokens, shadows, type Colors } from '../constants/theme';
 import { useTheme } from '../hooks/useTheme';
 
 export type SurfaceTone =
@@ -51,6 +51,8 @@ export function SurfaceCard({
       borderColor,
       borderWidth: tone === 'glass' ? StyleSheet.hairlineWidth : 1.5,
     },
+    tone === 'plain' ? null : darkMode ? shadows.soft : shadows.card,
+    Platform.OS === 'web' ? styles.webLift : null,
     style,
   ];
 
@@ -70,7 +72,7 @@ export function SurfaceCard({
       onPress={onPress}
       style={({ pressed }) => [
         ...cardStyle,
-        pressed ? { opacity: 0.9, transform: [{ scale: 0.997 }] } : null,
+        pressed ? { opacity: 0.94, transform: [{ scale: 0.996 }] } : null,
       ]}
     >
       <View style={{ padding }}>{children}</View>
@@ -102,4 +104,8 @@ function toneBackground(tone: SurfaceTone, colors: Colors, darkMode: boolean) {
 
 const styles = StyleSheet.create({
   card: { overflow: 'hidden' },
+  webLift: {
+    transitionProperty: 'transform, box-shadow',
+    transitionDuration: '200ms',
+  } as ViewStyle,
 });
