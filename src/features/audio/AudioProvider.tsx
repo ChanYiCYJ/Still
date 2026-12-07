@@ -25,6 +25,11 @@ type AudioContextValue = {
   previous: () => void;
   setVolume: (volume: number) => void;
   toggleLoop: () => void;
+  /**
+   * A meditation session keeps its sound going for the whole countdown without
+   * changing the listener's own loop preference.
+   */
+  setSessionLoop: (active: boolean) => void;
   setSleepTimer: (minutes: number | null) => void;
   clearError: () => void;
 };
@@ -65,6 +70,7 @@ const serverAudio: AudioContextValue = {
   previous: noop,
   setVolume: noop,
   toggleLoop: noop,
+  setSessionLoop: noop,
   setSleepTimer: noop,
   clearError: noop,
 };
@@ -82,6 +88,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [timerEndsAt, setTimerEndsAt] = useState<number | null>(null);
   const [sleepTimerSeconds, setSleepTimerSeconds] = useState<number | null>(null);
+  const [sessionLoop, setSessionLoop] = useState(false);
   const player = useAudioPlayer(null, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
   const playerRef = useRef(player);
@@ -94,6 +101,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   const requestRef = useRef(0);
   const volumeRef = useRef(volume);
   const loopRef = useRef(loop);
+  const sessionLoopRef = useRef(sessionLoop);
   const fadeRef = useRef(0);
 
   useEffect(() => {
@@ -119,8 +127,13 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loopRef.current = loop;
-    playerRef.current.loop = loop;
+    playerRef.current.loop = loop || sessionLoopRef.current;
   }, [loop]);
+
+  useEffect(() => {
+    sessionLoopRef.current = sessionLoop;
+    playerRef.current.loop = loopRef.current || sessionLoop;
+  }, [sessionLoop]);
 
   /**
    * A short equal-step fade used when sounds change. It keeps transitions
@@ -190,7 +203,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
       // replace() builds a new media element (volume 1, loop false) on web,
       // so every per-player setting has to be re-applied here.
       media.volume = 0;
-      media.loop = loopRef.current;
+      media.loop = loopRef.current || sessionLoopRef.current;
       media.setActiveForLockScreen(true, {
         title: trackTitle(track, tNow),
         artist: track.author ?? 'Still',
@@ -227,7 +240,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   }, [currentTrack, playTrack, player, status.currentTime]);
 
   useEffect(() => {
-    if (!status.didJustFinish || loop) return;
+    if (!status.didJustFinish || loop || sessionLoop) return;
     if (currentTrack) {
       const index = queue.findIndex((item) => item.id === currentTrack.id);
       if (index >= 0 && index < queue.length - 1) next();
@@ -235,7 +248,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       else stop();
     }
-  }, [status.didJustFinish, loop, currentTrack, queue, next, stop]);
+  }, [status.didJustFinish, loop, sessionLoop, currentTrack, queue, next, stop]);
 
   useEffect(() => {
     if (currentTrack?.origin === 'local' && status.duration > 0 && Math.abs(status.duration - currentTrack.duration) > 1) {
@@ -283,6 +296,7 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
     previous,
     setVolume: (value) => updateSettings({ volume: Math.max(0, Math.min(1, value)) }),
     toggleLoop: () => updateSettings({ loop: !loop }),
+    setSessionLoop,
     setSleepTimer: (minutes) => {
       setSleepTimerSeconds(minutes ? minutes * 60 : null);
       setTimerEndsAt(minutes ? Date.now() + minutes * 60 * 1000 : null);

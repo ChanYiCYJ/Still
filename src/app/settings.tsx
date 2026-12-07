@@ -14,7 +14,7 @@ import { BreathingPresetCard } from '../features/breathing/BreathingPresetCard';
 import { breathingPresets, presetForPattern } from '../features/breathing/presets';
 import { StillSwitch } from '../components/StillSwitch';
 import { fonts } from '../constants/theme';
-import { useAudio } from '../features/audio/AudioProvider';
+import { usePlayerCommands } from '../features/player/PlayerSessionProvider';
 import { removeImportedAudio } from '../features/audio/importAudio';
 import {
   backupFileName,
@@ -47,7 +47,7 @@ export default function SettingsScreen() {
   const removeImportedTrack = useStillStore((state) => state.removeImportedTrack);
   const resetAll = useStillStore((state) => state.resetAll);
   const restoreState = useStillStore((state) => state.restoreState);
-  const { stop } = useAudio();
+  const { stopSession } = usePlayerCommands();
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingRestore, setPendingRestore] = useState<Extract<ParseResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -123,7 +123,7 @@ export default function SettingsScreen() {
 
   const confirmRestore = () => {
     if (!pendingRestore) return;
-    stop();
+    stopSession();
     restoreState(pendingRestore.backup.data);
     setPendingRestore(null);
     setMessage(pendingRestore.warnings.length
@@ -135,7 +135,7 @@ export default function SettingsScreen() {
     setBusy(true);
     setMessage(null);
     try {
-      stop();
+      stopSession();
       for (const track of importedTracks) {
         await removeImportedAudio(track);
         removeImportedTrack(track.id);

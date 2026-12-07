@@ -16,8 +16,8 @@ import { categoryLabel, trackDescription, trackTitle, useTranslation } from '../
 import { useStillStore } from '../../store/useStillStore';
 import { formatTime } from '../../utils/format';
 import { useAudio } from './AudioProvider';
-import { builtInTracks } from './catalog';
 import type { AudioTrack } from './types';
+import { usePlayerCommands } from '../player/PlayerSessionProvider';
 
 export function MusicDetail({ track }: { track: AudioTrack }) {
   const { colors } = useTheme();
@@ -28,8 +28,8 @@ export function MusicDetail({ track }: { track: AudioTrack }) {
   const settings = useStillStore((state) => state.settings);
   const favorites = useStillStore((state) => state.favorites);
   const toggleFavorite = useStillStore((state) => state.toggleFavorite);
-  const importedTracks = useStillStore((state) => state.importedTracks);
-  const { currentTrack, playTrack, stop } = useAudio();
+  const { currentTrack, stop } = useAudio();
+  const { startSession } = usePlayerCommands();
   const [pickerVisible, setPickerVisible] = useState(false);
   const [reveal] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
   const [rise] = useState(() => new Animated.Value(reducedMotion ? 0 : 10));
@@ -48,9 +48,6 @@ export function MusicDetail({ track }: { track: AudioTrack }) {
 
   const duration = track.duration;
   const favorite = favorites.includes(track.id);
-  const queue = track.origin === 'builtin'
-    ? builtInTracks.filter((item) => item.category === track.category)
-    : importedTracks;
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -76,8 +73,7 @@ export function MusicDetail({ track }: { track: AudioTrack }) {
 
   const begin = () => {
     handoffRef.current = true;
-    void playTrack(track, queue);
-    router.push(`/player?id=${encodeURIComponent(track.id)}&minutes=${settings.defaultMinutes}`);
+    startSession(track, settings.defaultMinutes);
   };
 
   return (

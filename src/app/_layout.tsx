@@ -14,6 +14,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BackgroundLayer } from '../components/BackgroundLayer';
 import { AudioProvider, useAudio } from '../features/audio/AudioProvider';
 import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
+import { PlayerOverlay } from '../features/player/PlayerOverlay';
+import { PlayerSessionProvider } from '../features/player/PlayerSessionProvider';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useStoreHydration } from '../hooks/useStoreHydration';
 import { useTheme } from '../hooks/useTheme';
@@ -70,7 +72,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AudioProvider>
-        <AppNavigator fontsReady={fontsReady} />
+        <PlayerSessionProvider>
+          <AppNavigator fontsReady={fontsReady} />
+        </PlayerSessionProvider>
       </AudioProvider>
     </SafeAreaProvider>
   );
@@ -95,6 +99,7 @@ function AppNavigator({ fontsReady }: { fontsReady: boolean }) {
           ? <WebAppStack backgroundColor={colors.background} reducedMotion={reducedMotion} />
           : <NativeAppStack backgroundColor={colors.background} reducedMotion={reducedMotion} />}
       </View>
+      <PlayerOverlay />
       {showIntro ? (
         // The introduction lives above the navigator so the URL never has to
         // leave Home and a refresh always lands somewhere that exists.
@@ -135,7 +140,6 @@ function NativeAppStack({ backgroundColor, reducedMotion }: StackProps) {
       <NativeStack.Screen name="calendar" />
       <NativeStack.Screen name="settings" />
       <NativeStack.Screen name="music" options={{ animation: reducedMotion ? 'none' : 'fade', animationDuration: 300 }} />
-      <NativeStack.Screen name="player" options={{ animation: reducedMotion ? 'none' : 'fade', animationDuration: 300, presentation: 'fullScreenModal', gestureEnabled: false }} />
     </NativeStack>
   );
 }
@@ -161,12 +165,6 @@ function WebAppStack({ backgroundColor, reducedMotion }: StackProps) {
       <JSStack.Screen name="settings" />
       <JSStack.Screen name="music" options={{
         animation: reducedMotion ? 'none' : 'fade',
-        transitionSpec: playerTransitionSpec,
-        cardStyleInterpolator: reducedMotion ? CardStyleInterpolators.forNoAnimation : fadeCardStyle,
-      }} />
-      <JSStack.Screen name="player" options={{
-        animation: reducedMotion ? 'none' : 'fade',
-        presentation: 'modal',
         transitionSpec: playerTransitionSpec,
         cardStyleInterpolator: reducedMotion ? CardStyleInterpolators.forNoAnimation : fadeCardStyle,
       }} />

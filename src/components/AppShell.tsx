@@ -7,8 +7,10 @@ import { fonts, iconSize, layout, radius, typography } from '../constants/theme'
 import { useTranslation } from '../i18n';
 import { useTheme } from '../hooks/useTheme';
 import { useIsDesktop, useViewportHeight } from '../hooks/useViewport';
+import { useHasPlayerSession } from '../features/player/PlayerSessionProvider';
+import { MiniPlayer } from '../features/player/MiniPlayer';
 import { BrandMark } from './BrandMark';
-import { FloatingTabBar } from './FloatingTabBar';
+import { BottomNavigation } from './BottomNavigation';
 
 const items = [
   { labelKey: 'nav.home', path: '/', icon: Home },
@@ -28,6 +30,8 @@ export function AppShell({ children, contentStyle, scroll = true }: Props) {
   const pathname = usePathname();
   const desktop = useIsDesktop();
   const viewportHeight = useViewportHeight();
+  const hasSession = useHasPlayerSession();
+  const bottomPadding = hasSession ? 196 : 124;
   const navigationItems = items.map((item) => ({ ...item, label: t(item.labelKey) }));
 
   const navigation = (
@@ -55,6 +59,10 @@ export function AppShell({ children, contentStyle, scroll = true }: Props) {
               );
             })}
           </View>
+          <View style={styles.sideSpacer} />
+          <View style={styles.sidePlayer}>
+            <MiniPlayer stacked />
+          </View>
           <Text style={[styles.sideFoot, { color: colors.secondary }]}>{t('nav.foot')}</Text>
         </View>
       ) : null}
@@ -64,7 +72,7 @@ export function AppShell({ children, contentStyle, scroll = true }: Props) {
   const content = scroll ? (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[styles.content, contentStyle]}
+      contentContainerStyle={[styles.content, contentStyle, { paddingBottom: bottomPadding }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -93,7 +101,7 @@ export function AppShell({ children, contentStyle, scroll = true }: Props) {
         <View style={styles.main}>
           {content}
           {!desktop ? (
-            <FloatingTabBar
+            <BottomNavigation
               items={navigationItems}
               activePath={pathname}
               onSelect={(path) => router.push(path)}
@@ -116,7 +124,9 @@ const styles = StyleSheet.create({
   sideLinks: { gap: 8, marginTop: 64 },
   sideLink: { minHeight: 46, borderRadius: radius.control, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 13 },
   sideLabel: { fontFamily: fonts.medium, fontSize: 14 },
-  sideFoot: { marginTop: 'auto', fontFamily: fonts.regular, fontSize: 11.5, letterSpacing: 0.2 },
+  sideSpacer: { flex: 1 },
+  sidePlayer: { marginBottom: 16 },
+  sideFoot: { fontFamily: fonts.regular, fontSize: 11.5, letterSpacing: 0.2 },
   main: { flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' },
   scroll: { flex: 1, minHeight: 0 },
   content: {

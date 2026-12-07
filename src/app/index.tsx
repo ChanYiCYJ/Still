@@ -26,6 +26,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
 import { useIsDesktop, useViewportWidth } from '../hooks/useViewport';
 import { categoryLabel, greetingKeyForHour, trackTitle, useTranslation } from '../i18n';
+import { usePlayerCommands } from '../features/player/PlayerSessionProvider';
 import { useStillStore } from '../store/useStillStore';
 
 const subscribeToGreeting = () => () => {};
@@ -112,7 +113,8 @@ export default function HomeScreen() {
   const importedTracks = useStillStore((state) => state.importedTracks);
   const recent = useStillStore((state) => state.recent);
   const favorites = useStillStore((state) => state.favorites);
-  const { currentTrack, status, playTrack } = useAudio();
+  const { currentTrack } = useAudio();
+  const { startSession } = usePlayerCommands();
   const [musicPickerVisible, setMusicPickerVisible] = useState(false);
   const closeMusicPicker = useCallback(() => setMusicPickerVisible(false), []);
   const openMusicPicker = useCallback(() => setMusicPickerVisible(true), []);
@@ -170,20 +172,13 @@ export default function HomeScreen() {
     return () => animation.stop();
   }, [reducedMotion, reveal, rise]);
 
-  const queueFor = (track: AudioTrack) => (
-    track.origin === 'builtin'
-      ? builtInTracks.filter((item) => item.category === track.category)
-      : importedTracks
-  );
-
   const openTrack = (track: AudioTrack) => {
     router.push(`/music?id=${encodeURIComponent(track.id)}`);
   };
 
   const beginMeditation = () => {
     const track = currentTrack ?? recommendedTrack;
-    if (currentTrack && !status.playing) void playTrack(currentTrack, queueFor(currentTrack));
-    router.push(`/player?id=${encodeURIComponent(track.id)}&minutes=${selectedMinutes}`);
+    startSession(track, selectedMinutes);
   };
 
   return (

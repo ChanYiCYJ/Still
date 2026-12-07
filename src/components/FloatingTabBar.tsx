@@ -32,6 +32,8 @@ type Props = {
   items: readonly TabBarItem[];
   activePath: string;
   onSelect: (path: string) => void;
+  /** Rendered inside BottomNavigation, which supplies the glass surface. */
+  embedded?: boolean;
 };
 
 /**
@@ -41,7 +43,7 @@ type Props = {
  * platform - and older iOS - falls back to expo-blur (real backdrop blur on
  * iOS and web, translucent tint on Android).
  */
-export function FloatingTabBar({ items, activePath, onSelect }: Props) {
+export function FloatingTabBar({ items, activePath, onSelect, embedded = false }: Props) {
   const { colors, darkMode } = useTheme();
   const reducedMotion = useReducedMotion();
   const [rowWidth, setRowWidth] = useState(0);
@@ -79,6 +81,58 @@ export function FloatingTabBar({ items, activePath, onSelect }: Props) {
   const highlight = darkMode ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.72)';
   const pillColor = darkMode ? 'rgba(255, 255, 255, 0.14)' : 'rgba(225, 233, 226, 0.92)';
 
+  const row = (
+    <View style={embedded ? styles.embeddedRow : styles.row} onLayout={onRowLayout}>
+      {rowWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.pill,
+            {
+              width: Math.max(0, slot - 4),
+              backgroundColor: pillColor,
+              transform: [{ translateX }],
+            },
+          ]}
+        />
+      ) : null}
+      {items.map((item) => {
+        const active = item.path === activePath;
+        const Icon = item.icon;
+        return (
+          <Pressable
+            key={item.path}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            aria-selected={active}
+            onPress={() => {
+              if (!active) onSelect(item.path);
+            }}
+            style={({ pressed }) => [styles.tab, pressed && styles.tabPressed]}
+          >
+            <Icon
+              size={21}
+              strokeWidth={active ? 1.9 : iconSize.stroke}
+              color={active ? (darkMode ? colors.text : colors.forest) : colors.secondary}
+            />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.label,
+                { color: active ? colors.text : colors.secondary },
+                active && styles.labelActive,
+              ]}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  if (embedded) return row;
+
   return (
     <View pointerEvents="box-none" style={styles.wrap}>
       <View pointerEvents="box-none" style={styles.center}>
@@ -88,75 +142,28 @@ export function FloatingTabBar({ items, activePath, onSelect }: Props) {
             Platform.OS !== 'web' && { shadowColor: darkMode ? '#000000' : colors.forest },
           ]}
         >
-        <View style={styles.clip}>
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: glassBackground }]} />
-          {liquidGlass ? (
-            <GlassView
-              glassEffectStyle="regular"
-              tintColor={darkMode ? 'rgba(46, 58, 50, 0.32)' : 'rgba(240, 245, 238, 0.3)'}
-              colorScheme={darkMode ? 'dark' : 'light'}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : (
-            <BlurView
-              tint={darkMode ? 'dark' : 'light'}
-              intensity={Platform.OS === 'android' ? 30 : 55}
-              style={StyleSheet.absoluteFill}
-            />
-          )}
-          <View pointerEvents="none" style={[styles.highlight, { borderColor: highlight }]} />
-
-          <View style={styles.row} onLayout={onRowLayout}>
-            {rowWidth > 0 ? (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.pill,
-                  {
-                    width: Math.max(0, slot - 4),
-                    backgroundColor: pillColor,
-                    transform: [{ translateX }],
-                  },
-                ]}
+          <View style={styles.clip}>
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: glassBackground }]} />
+            {liquidGlass ? (
+              <GlassView
+                glassEffectStyle="regular"
+                tintColor={darkMode ? 'rgba(46, 58, 50, 0.32)' : 'rgba(240, 245, 238, 0.3)'}
+                colorScheme={darkMode ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
               />
-            ) : null}
-            {items.map((item) => {
-              const active = item.path === activePath;
-              const Icon = item.icon;
-              return (
-                <Pressable
-                  key={item.path}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  aria-selected={active}
-                  onPress={() => {
-                    if (!active) onSelect(item.path);
-                  }}
-                  style={({ pressed }) => [styles.tab, pressed && styles.tabPressed]}
-                >
-                  <Icon
-                    size={21}
-                    strokeWidth={active ? 1.9 : iconSize.stroke}
-                    color={active ? (darkMode ? colors.text : colors.forest) : colors.secondary}
-                  />
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.label,
-                      { color: active ? colors.text : colors.secondary },
-                      active && styles.labelActive,
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            ) : (
+              <BlurView
+                tint={darkMode ? 'dark' : 'light'}
+                intensity={Platform.OS === 'android' ? 30 : 55}
+                style={StyleSheet.absoluteFill}
+              />
+            )}
+            <View pointerEvents="none" style={[styles.highlight, { borderColor: highlight }]} />
+            {row}
           </View>
         </View>
       </View>
     </View>
-  </View>
   );
 }
 
@@ -203,6 +210,12 @@ const styles = StyleSheet.create({
   } as ViewStyle,
   row: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: BAR_PADDING,
+  },
+  embeddedRow: {
+    height: 66,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: BAR_PADDING,
