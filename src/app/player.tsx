@@ -18,24 +18,11 @@ import type { RecorderContent } from '../features/calendar/types';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useViewportHeight } from '../hooks/useViewport';
 import { categoryLabel, trackTitle, useTranslation } from '../i18n';
-import { useStillStore, type BreathingPattern } from '../store/useStillStore';
+import { useStillStore } from '../store/useStillStore';
+import { breathingPresets, presetForPattern, type BreathingPresetId } from '../features/breathing/presets';
 import { formatTime } from '../utils/format';
 
 const colors = playerColors;
-
-type BreathPreset = 'natural' | 'gentle' | 'balanced' | 'custom';
-
-const breathPresets: { key: Exclude<BreathPreset, 'custom'>; labelKey: string; noteKey: string }[] = [
-  { key: 'natural', labelKey: 'player.presetNatural', noteKey: 'player.presetNaturalNote' },
-  { key: 'gentle', labelKey: 'player.presetGentle', noteKey: 'player.presetGentleNote' },
-  { key: 'balanced', labelKey: 'player.presetBalanced', noteKey: 'player.presetBalancedNote' },
-];
-
-function presetFor(pattern: BreathingPattern): BreathPreset {
-  if (pattern.inhale === 4 && pattern.hold === 0 && pattern.exhale === 6) return 'gentle';
-  if (pattern.inhale === 4 && pattern.hold === 0 && pattern.exhale === 4) return 'balanced';
-  return 'custom';
-}
 
 export default function PlayerScreen() {
   const params = useLocalSearchParams<{ id?: string; mode?: 'audio' | 'free' | 'breathing'; minutes?: string }>();
@@ -73,7 +60,7 @@ export default function PlayerScreen() {
   const [showBreathing, setShowBreathing] = useState(false);
   const [showEndConfirmation, setShowEndConfirmation] = useState(false);
   const [leaveAllowed, setLeaveAllowed] = useState(false);
-  const [breathPreset, setBreathPreset] = useState<BreathPreset>(() => presetFor(settings.breathing));
+  const [breathPreset, setBreathPreset] = useState<BreathingPresetId>(() => presetForPattern(settings.breathing).id);
   const endingRef = useRef(false);
   const [glow] = useState(() => new Animated.Value(0));
   const audible = currentTrack ?? track;
@@ -241,10 +228,11 @@ export default function PlayerScreen() {
     }
   };
 
-  const choosePreset = (preset: Exclude<BreathPreset, 'custom'>) => {
-    setBreathPreset(preset);
-    if (preset === 'gentle') updateBreathing({ inhale: 4, hold: 0, exhale: 6 });
-    if (preset === 'balanced') updateBreathing({ inhale: 4, hold: 0, exhale: 4 });
+  const choosePreset = (presetId: BreathingPresetId) => {
+    const preset = breathingPresets.find((item) => item.id === presetId);
+    if (!preset) return;
+    setBreathPreset(presetId);
+    updateBreathing(preset.pattern);
   };
 
   const elapsed = sessionSeconds - remaining;
@@ -406,17 +394,17 @@ export default function PlayerScreen() {
       <QuietModal visible={showBreathing} onClose={() => setShowBreathing(false)} title={t('player.breathingTitle')}>
         <Text style={styles.modalNote}>{t('player.breathingNote')}</Text>
         <View style={styles.presetRow}>
-          {breathPresets.map((preset) => {
-            const active = breathPreset === preset.key;
-            const label = t(preset.labelKey);
-            const note = t(preset.noteKey);
+          {breathingPresets.map((preset) => {
+            const active = breathPreset === preset.id;
+            const label = t(preset.nameKey);
+            const note = t(preset.descriptionKey);
             return (
               <Pressable
-                key={preset.key}
+                key={preset.id}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={t('player.presetA11y', { name: label, note })}
-                onPress={() => choosePreset(preset.key)}
+                onPress={() => choosePreset(preset.id)}
                 style={[
                   styles.presetChip,
                   { backgroundColor: active ? palette.sage : palette.warmCard },
@@ -429,22 +417,9 @@ export default function PlayerScreen() {
             );
           })}
         </View>
-        <BreathSetting label={t('player.inhale')} value={settings.breathing.inhale} minimum={2} maximum={10} onChange={(inhale) => { setBreathPreset('custom'); updateBreathing({ inhale }); }} />
-        <BreathSetting label={t('player.hold')} value={settings.breathing.hold} minimum={0} maximum={10} onChange={(hold) => { setBreathPreset('custom'); updateBreathing({ hold }); }} />
-        <BreathSetting label={t('player.exhale')} value={settings.breathing.exhale} minimum={2} maximum={12} onChange={(exhale) => { setBreathPreset('custom'); updateBreathing({ exhale }); }} />
         <QuietButton label={t('common.done')} onPress={() => setShowBreathing(false)} style={styles.doneButton} />
       </QuietModal>
     </SafeAreaView>
-  );
-}
-
-function BreathSetting({ label, value, minimum, maximum, onChange }: { label: string; value: number; minimum: number; maximum: number; onChange: (value: number) => void }) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.breathSetting}>
-      <View style={styles.breathLabels}><Text style={styles.breathLabel}>{label}</Text><Text style={styles.breathValue}>{t('player.secondsValue', { value })}</Text></View>
-      <QuietSlider value={value} minimumValue={minimum} maximumValue={maximum} step={1} onValueChange={onChange} color={palette.sageDeep} trackColor={palette.divider} accessibilityLabel={t('player.secondsA11y', { label })} />
-    </View>
   );
 }
 

@@ -4,9 +4,7 @@ import type { BreathingPattern } from '../../store/useStillStore';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTranslation } from '../../i18n';
 import type { BreathPhase } from './logic';
-
-// A slow, unforced pace for "natural" breathing, where the guide never counts.
-const naturalPattern: BreathingPattern = { inhale: 7, hold: 0, exhale: 8 };
+import { naturalBreathing } from './presets';
 
 const ease = (progress: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, progress)));
 
@@ -32,7 +30,7 @@ export function BreathCircle({ pattern, running, color = '#DDE5D8', size = 270, 
   const phaseSize = Math.max(11, Math.round(15 * unit));
   const rhythmSize = Math.max(8, Math.round(10 * unit));
   const rhythmGap = Math.max(4, Math.round(12 * unit));
-  const activePattern = guided ? pattern : naturalPattern;
+  const activePattern = guided ? pattern : naturalBreathing;
   const inhaleMs = Math.max(1, activePattern.inhale) * 1000;
   const holdMs = Math.max(0, activePattern.hold) * 1000;
   const exhaleMs = Math.max(1, activePattern.exhale) * 1000;

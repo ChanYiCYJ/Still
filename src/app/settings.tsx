@@ -10,6 +10,8 @@ import { PageHeader } from '../components/PageHeader';
 import { QuietButton } from '../components/QuietButton';
 import { QuietModal } from '../components/QuietModal';
 import { QuietSlider } from '../components/QuietSlider';
+import { BreathingPresetCard } from '../features/breathing/BreathingPresetCard';
+import { breathingPresets, presetForPattern } from '../features/breathing/presets';
 import { StillSwitch } from '../components/StillSwitch';
 import { fonts } from '../constants/theme';
 import { useAudio } from '../features/audio/AudioProvider';
@@ -247,12 +249,19 @@ export default function SettingsScreen() {
 
       <SettingsSection title={t('settings.meditation')} colors={colors}>
         <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.defaultLength')}</Text>
-        <ChoiceChips choices={['3', '5', '10', '15', '20', '30', '45']} value={String(settings.defaultMinutes)} onChange={(value) => updateSettings({ defaultMinutes: Number(value) })} />
-        <View style={styles.breathingControl}>
+        <ChoiceChips choices={['3', '5', '10', '15', '20', '30']} value={String(settings.defaultMinutes)} onChange={(value) => updateSettings({ defaultMinutes: Number(value) })} />
+        <View style={[styles.breathingControl, Platform.OS === 'web' && styles.breathingControlWide]}>
           <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.breathingRhythm')}</Text>
-          <BreathControl label={t('settings.inhale')} value={settings.breathing.inhale} min={2} max={10} onChange={(inhale) => updateBreathing({ inhale })} />
-          <BreathControl label={t('settings.hold')} value={settings.breathing.hold} min={0} max={10} onChange={(hold) => updateBreathing({ hold })} />
-          <BreathControl label={t('settings.exhale')} value={settings.breathing.exhale} min={2} max={12} onChange={(exhale) => updateBreathing({ exhale })} />
+          <View style={styles.presetRow}>
+            {breathingPresets.map((preset) => (
+              <BreathingPresetCard
+                key={preset.id}
+                preset={preset}
+                selected={presetForPattern(settings.breathing).id === preset.id}
+                onPress={() => updateBreathing(preset.pattern)}
+              />
+            ))}
+          </View>
         </View>
         <ToggleRow icon={Bell} title={t('settings.dailyReminder')} subtitle={Platform.OS === 'web' ? t('settings.dailyReminderWeb') : t('settings.dailyReminderNative')} value={settings.notifications} onChange={(value) => void toggleNotifications(value)} colors={colors} disabled={Platform.OS === 'web'} />
       </SettingsSection>
@@ -341,12 +350,6 @@ function ToggleRow({ icon: Icon, title, subtitle, value, onChange, colors, disab
   );
 }
 
-function BreathControl({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
-  const { colors } = useTheme();
-  const { t } = useTranslation();
-  return <View style={styles.breathControl}><View style={styles.breathLabels}><Text style={[styles.controlLabel, { color: colors.secondary }]}>{label}</Text><Text style={[styles.breathValue, { color: colors.text }]}>{t('player.secondsValue', { value })}</Text></View><QuietSlider value={value} minimumValue={min} maximumValue={max} step={1} onValueChange={onChange} color={colors.accentDark} trackColor={colors.surfaceStrong} accessibilityLabel={t('player.secondsA11y', { label })} /></View>;
-}
-
 const styles = StyleSheet.create({
   content: { paddingBottom: 148 },
   message: { fontFamily: fonts.regular, padding: 15, borderRadius: 12, fontSize: 12.5, lineHeight: 20, marginBottom: 24 },
@@ -368,13 +371,12 @@ const styles = StyleSheet.create({
   rowSubtitle: { fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 18, marginTop: 4 },
   sectionNote: { fontFamily: fonts.regular, fontSize: 10.5, lineHeight: 17, marginTop: 16, maxWidth: 620 },
   controlLabel: { fontFamily: fonts.medium, fontSize: 11.5, letterSpacing: 0.2, marginBottom: 12 },
-  breathingControl: { marginTop: 26, gap: 16 },
+  breathingControl: { marginTop: 26, gap: 14 },
+  breathingControlWide: { gap: 18 },
+  presetRow: { flexDirection: 'row', gap: 10 },
   volumeBlock: { marginTop: 24, maxWidth: 440 },
   volumeHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 2 },
   volumeValue: { fontFamily: fonts.semibold, fontSize: 13, fontVariant: ['tabular-nums'], paddingTop: 1 },
-  breathControl: { maxWidth: 440 },
-  breathLabels: { flexDirection: 'row', justifyContent: 'space-between' },
-  breathValue: { fontFamily: fonts.medium, fontSize: 11.5 },
   disabled: { opacity: 0.5 },
   dataCopy: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 20, marginBottom: 8, maxWidth: 600 },
   about: { fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 19, marginTop: 20, maxWidth: 650 },

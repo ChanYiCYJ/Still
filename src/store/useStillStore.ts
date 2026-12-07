@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { AudioTrack, RecentEntry } from '../features/audio/types';
+import { naturalBreathing, normalizeBreathing } from '../features/breathing/presets';
 import type { MeditationRecord } from '../features/calendar/types';
 import type { LanguagePreference } from '../i18n/types';
 
@@ -26,7 +27,7 @@ export type StillSettings = {
 
 const defaultSettings: StillSettings = {
   defaultMinutes: 10,
-  breathing: { inhale: 4, hold: 2, exhale: 6 },
+  breathing: naturalBreathing,
   volume: 0.85,
   loop: false,
   darkMode: false,
@@ -135,6 +136,7 @@ export const useStillStore = create<StillState>()(
             ? {
                 ...defaultSettings,
                 ...incoming.settings,
+                breathing: normalizeBreathing(incoming.settings.breathing),
                 language: incoming.settings.language ?? state.settings.language,
               }
             : state.settings,
@@ -143,7 +145,7 @@ export const useStillStore = create<StillState>()(
     {
       name: 'still-local-v1',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 6,
+      version: 7,
       migrate: (persisted, version) => {
         const cleaned = { ...(persisted as Record<string, unknown>) };
         // Bilibili links were removed; drop them from older persisted state.
@@ -172,6 +174,11 @@ export const useStillStore = create<StillState>()(
         if (!settings.language) {
           // Existing installs follow the device language until they choose one.
           settings = { ...settings, language: 'system' };
+        }
+        if (version < 7) {
+          // Custom inhale/hold/exhale values were replaced by three fixed
+          // presets; snap older choices to the closest rhythm.
+          settings = { ...settings, breathing: normalizeBreathing(settings.breathing) };
         }
         return { ...next, settings } as StillState;
       },
