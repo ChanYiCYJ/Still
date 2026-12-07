@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildMonthGrid, dateFromDayKey, dayKeyForDate, recordsForDay, recordsForMonth, shiftMonth, summarizeRecords } from './logic';
+import { buildMonthGrid, dateFromDayKey, dayKeyForDate, daysInMonth, recordsForDay, recordsForMonth, shiftMonth, summarizeMonth, summarizeRecords } from './logic';
 import type { MeditationRecord } from './types';
 
 const record = (id: string, dayKey: string, durationSeconds: number, startedAt: number): MeditationRecord => ({
@@ -42,4 +42,33 @@ test('daily and monthly queries only summarize their own records', () => {
   assert.deepEqual(day.map((item) => item.id), ['later', 'earlier']);
   assert.deepEqual(summarizeRecords(day), { sessions: 2, totalSeconds: 180 });
   assert.deepEqual(summarizeRecords(month), { sessions: 3, totalSeconds: 210 });
+});
+
+test('month summaries count distinct days, longest session and latest record', () => {
+  const records = [
+    record('a', '2026-12-01', 600, 1000),
+    record('b', '2026-12-01', 300, 9000),
+    record('c', '2026-12-05', 1200, 20000),
+  ];
+  assert.deepEqual(summarizeMonth(records), {
+    sessions: 3,
+    totalSeconds: 2100,
+    activeDays: 2,
+    longestSeconds: 1200,
+    latestDayKey: '2026-12-05',
+  });
+  assert.deepEqual(summarizeMonth([]), {
+    sessions: 0,
+    totalSeconds: 0,
+    activeDays: 0,
+    longestSeconds: 0,
+    latestDayKey: null,
+  });
+});
+
+test('month lengths and navigation respect leap years and year rollovers', () => {
+  assert.equal(daysInMonth({ year: 2024, month: 1 }), 29);
+  assert.equal(daysInMonth({ year: 2026, month: 1 }), 28);
+  assert.equal(daysInMonth({ year: 2026, month: 11 }), 31);
+  assert.deepEqual(shiftMonth({ year: 2027, month: 0 }, -1), { year: 2026, month: 11 });
 });

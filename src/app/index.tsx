@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
 import { ArrowRight, Music2 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Animated,
   Easing,
@@ -116,6 +116,15 @@ export default function HomeScreen() {
   const [musicPickerVisible, setMusicPickerVisible] = useState(false);
   const closeMusicPicker = useCallback(() => setMusicPickerVisible(false), []);
   const openMusicPicker = useCallback(() => setMusicPickerVisible(true), []);
+  const params = useLocalSearchParams<{ openPicker?: string }>();
+  const handledPickerParam = useRef(false);
+
+  useEffect(() => {
+    if (!params.openPicker || handledPickerParam.current) return;
+    handledPickerParam.current = true;
+    setMusicPickerVisible(true);
+    router.setParams({ openPicker: '' });
+  }, [params.openPicker]);
   const [reveal] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
   const [rise] = useState(() => new Animated.Value(reducedMotion ? 0 : 14));
 

@@ -68,6 +68,27 @@ export function summarizeRecords(records: MeditationRecord[]) {
   };
 }
 
+/** Month-level totals used by the calendar summary and the month review. */
+export function summarizeMonth(records: MeditationRecord[]) {
+  const summary = summarizeRecords(records);
+  const activeDays = new Set(records.map((record) => record.dayKey)).size;
+  const longestSeconds = records.reduce((longest, record) => Math.max(longest, record.durationSeconds), 0);
+  const latest = records.reduce<MeditationRecord | null>(
+    (best, record) => (best && best.startedAt >= record.startedAt ? best : record),
+    null,
+  );
+  return {
+    ...summary,
+    activeDays,
+    longestSeconds,
+    latestDayKey: latest?.dayKey ?? null,
+  };
+}
+
+export function daysInMonth(cursor: MonthCursor) {
+  return new Date(cursor.year, cursor.month + 1, 0, 12).getDate();
+}
+
 export function formatStillness(seconds: number, language: Language = 'en') {
   return formatDuration(seconds, language);
 }

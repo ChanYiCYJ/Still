@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { radius, typography } from '../../constants/theme';
+import { typography } from '../../constants/theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
 import { useTranslation } from '../../i18n';
@@ -8,6 +8,7 @@ import { buildMonthGrid, fullDateTitle, type MonthCursor } from './logic';
 import type { MeditationRecord } from './types';
 
 const selectionEasing = Easing.bezier(0.22, 1, 0.36, 1);
+const dayCellWidth = '14.285714%';
 
 type Props = {
   month: MonthCursor;
@@ -23,9 +24,9 @@ export function CalendarMonth({ month, selectedDay, todayKey, records, onSelect 
   const reducedMotion = useReducedMotion();
   const cells = useMemo(() => buildMonthGrid(month), [month]);
   const weekdays = weekdayLabels();
-  const dailySeconds = useMemo(() => {
+  const sessionsByDay = useMemo(() => {
     const totals = new Map<string, number>();
-    records.forEach((record) => totals.set(record.dayKey, (totals.get(record.dayKey) ?? 0) + record.durationSeconds));
+    records.forEach((record) => totals.set(record.dayKey, (totals.get(record.dayKey) ?? 0) + 1));
     return totals;
   }, [records]);
 
@@ -44,7 +45,7 @@ export function CalendarMonth({ month, selectedDay, todayKey, records, onSelect 
               key={cell.key}
               day={cell.day}
               dayKey={cell.key}
-              seconds={dailySeconds.get(cell.key) ?? 0}
+              sessions={sessionsByDay.get(cell.key) ?? 0}
               selected={selectedDay === cell.key}
               today={todayKey === cell.key}
               reducedMotion={reducedMotion}
@@ -60,19 +61,20 @@ export function CalendarMonth({ month, selectedDay, todayKey, records, onSelect 
 type DayCellProps = {
   day: number;
   dayKey: string;
-  seconds: number;
+  sessions: number;
   selected: boolean;
   today: boolean;
   reducedMotion: boolean;
   onSelect: (dayKey: string) => void;
 };
 
-function CalendarDayCell({ day, dayKey, seconds, selected, today, reducedMotion, onSelect }: DayCellProps) {
+function CalendarDayCell({ day, dayKey, sessions, selected, today, reducedMotion, onSelect }: DayCellProps) {
   const { colors, darkMode } = useTheme();
   const { t, language } = useTranslation();
   const [selection] = useState(() => new Animated.Value(selected ? 1 : 0));
   const previousSelected = useRef(selected);
   const dateLabel = fullDateTitle(dayKey, language);
+  const dotColor = darkMode ? colors.accent : colors.forest;
 
   useEffect(() => {
     if (previousSelected.current === selected && !reducedMotion) return;
@@ -84,7 +86,7 @@ function CalendarDayCell({ day, dayKey, seconds, selected, today, reducedMotion,
 
     const animation = Animated.timing(selection, {
       toValue: selected ? 1 : 0,
-      duration: 160,
+      duration: 170,
       easing: selectionEasing,
       useNativeDriver: true,
     });
@@ -96,38 +98,52 @@ function CalendarDayCell({ day, dayKey, seconds, selected, today, reducedMotion,
     <View style={styles.cell}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={seconds ? t('calendar.recordedA11y', { date: dateLabel }) : dateLabel}
+        accessibilityLabel={sessions ? t('calendar.recordedA11y', { date: dateLabel }) : dateLabel}
         accessibilityState={{ selected }}
         onPress={() => onSelect(dayKey)}
-        style={({ pressed }) => [
-          styles.day,
-          { borderColor: today ? (darkMode ? colors.accent : colors.forest) : 'transparent' },
-          pressed && { backgroundColor: colors.softGreen },
-        ]}
+        style={styles.dayPress}
       >
-        <Animated.View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, styles.selection, { backgroundColor: colors.softGreen, opacity: selection }]}
-        />
-        <Text style={[styles.dayNumber, { color: selected || today ? (darkMode ? colors.text : colors.forest) : colors.secondary }]}>{day}</Text>
-        <View style={styles.dotSpace}>
-          {seconds ? <View style={[styles.recordDot, { backgroundColor: darkMode ? colors.accent : colors.forest, opacity: Math.min(1, 0.45 + seconds / 3600 * 0.55) }]} /> : null}
+        <View style={styles.circle}>
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, styles.selection, { backgroundColor: colors.softGreen, opacity: selection }]}
+          />
+          {today && !selected ? (
+            <View
+              pointerEvents="none"
+              style={[styles.todayRing, { borderColor: darkMode ? 'rgba(247,246,242,0.32)' : 'rgba(31,58,45,0.26)' }]}
+            />
+          ) : null}
+          <Text
+            style={[
+              styles.dayNumber,
+              { color: selected ? (darkMode ? colors.text : colors.forest) : today ? (darkMode ? colors.accentDark : colors.forest) : colors.secondary },
+              (selected || today) && styles.dayNumberStrong,
+            ]}
+          >
+            {day}
+          </Text>
+        </View>
+        <View style={styles.dotRow}>
+          {sessions > 0 ? <View style={[styles.dot, { backgroundColor: dotColor }]} /> : null}
+          {sessions >= 2 ? <View style={[styles.dot, { backgroundColor: dotColor }]} /> : null}
         </View>
       </Pressable>
     </View>
   );
 }
 
-const dayCellWidth = '14.285714%';
-
 const styles = StyleSheet.create({
-  weekdays: { flexDirection: 'row', marginBottom: 6 },
-  weekday: { ...typography.caption, width: dayCellWidth, textAlign: 'center', letterSpacing: 0.5 },
+  weekdays: { flexDirection: 'row', marginBottom: 4 },
+  weekday: { ...typography.caption, width: dayCellWidth, textAlign: 'center', letterSpacing: 0.4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: dayCellWidth, height: 52, padding: 2 },
-  day: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, borderWidth: 1, paddingVertical: 4 },
-  selection: { borderRadius: radius.control - 1 },
-  dayNumber: { ...typography.bodySmall, fontSize: 12.5, lineHeight: 17, fontVariant: ['tabular-nums'] },
-  dotSpace: { height: 5, marginTop: 3, justifyContent: 'center' },
-  recordDot: { width: 4, height: 4, borderRadius: 2 },
+  cell: { width: dayCellWidth, height: 46, alignItems: 'center', justifyContent: 'center' },
+  dayPress: { flex: 1, alignItems: 'center', justifyContent: 'center', width: '100%' },
+  circle: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  selection: { borderRadius: 17 },
+  todayRing: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 17, borderWidth: 1 },
+  dayNumber: { ...typography.bodySmall, fontSize: 12.5, lineHeight: 16, fontVariant: ['tabular-nums'] },
+  dayNumberStrong: { fontFamily: typography.label.fontFamily },
+  dotRow: { height: 5, marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 3 },
+  dot: { width: 3.5, height: 3.5, borderRadius: 2, opacity: 0.72 },
 });

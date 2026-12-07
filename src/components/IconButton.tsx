@@ -10,21 +10,24 @@ type Props = {
   color?: string;
   size?: number;
   filled?: boolean;
+  disabled?: boolean;
   style?: ViewStyle;
 };
 
-export function IconButton({ icon: Icon, label, onPress, color, size = iconSize.lg, filled, style }: Props) {
+export function IconButton({ icon: Icon, label, onPress, color, size = iconSize.lg, filled, disabled, style }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       hitSlop={8}
       style={({ pressed }) => [
         styles.button,
         filled && { backgroundColor: colors.surface },
-        { opacity: pressed ? 0.55 : 1 },
+        { opacity: disabled ? 0.28 : pressed ? 0.55 : 1 },
         style,
       ]}
     >
