@@ -13,6 +13,7 @@ import { builtInTracks } from '../features/audio/catalog';
 import type { AudioTrack } from '../features/audio/types';
 import { coverSourceForTrack } from '../features/background/covers';
 import { CalendarMonth } from '../features/calendar/CalendarMonth';
+import { MonthlyStatsPanel } from '../features/calendar/MonthlyStatsPanel';
 import {
   dateFromDayKey,
   dayKeyForDate,
@@ -194,11 +195,7 @@ export default function CalendarScreen() {
             <Text style={[styles.scopeLabel, { color: colors.secondary }]}>
               {isCurrentMonth ? t('calendar.thisMonth') : t('calendar.monthOverview')}
             </Text>
-            <View style={styles.statsRow}>
-              <StatCard value={formatStillness(monthSummary.totalSeconds, language)} label={t('calendar.totalTime')} />
-              <StatCard value={String(monthSummary.sessions)} label={t('calendar.sessionsLabel')} />
-              <StatCard value={String(monthSummary.activeDays)} label={t('calendar.activeDaysLabel')} />
-            </View>
+            <MonthlyStatsPanel summary={monthSummary} />
 
             <Animated.View
               style={[
@@ -315,16 +312,6 @@ export default function CalendarScreen() {
   );
 }
 
-function StatCard({ value, label }: { value: string; label: string }) {
-  const { colors } = useTheme();
-  return (
-    <SurfaceCard tone="softGreen" radius="md" padding={14} style={styles.statCard}>
-      <Text numberOfLines={1} style={[styles.statValue, { color: colors.forest }]}>{value}</Text>
-      <Text numberOfLines={2} style={[styles.statLabel, { color: colors.secondary }]}>{label}</Text>
-    </SurfaceCard>
-  );
-}
-
 function DetailLine({ label, value }: { label: string; value: string }) {
   const { colors } = useTheme();
   return (
@@ -356,10 +343,6 @@ const styles = StyleSheet.create({
   monthActions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   todayButton: { minHeight: 38, paddingHorizontal: 10 },
   scopeLabel: { ...typography.caption, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 10 },
-  statsRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
-  statCard: { flex: 1, minWidth: 0 },
-  statValue: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
-  statLabel: { ...typography.caption, marginTop: 4, fontSize: 10, lineHeight: 14 },
   calendarCardWrap: { marginBottom: 6 },
   detailSection: { marginTop: 0 },
   detailSectionStacked: { marginTop: 26 },
