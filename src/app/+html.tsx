@@ -62,6 +62,11 @@ export default function Root({ children }: PropsWithChildren) {
           content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
         />
         <ScrollViewStyleReset />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=window.location.pathname;if(/\\.html$/.test(p)){var n=p.replace(/\\.html$/,'');if(n==='/index'||n==='')n='/';window.history.replaceState(window.history.state,'',n+window.location.search+window.location.hash);}}catch(e){}})();`,
+          }}
+        />
         {headNodes}
         <style dangerouslySetInnerHTML={{ __html: globalStyles }} />
       </head>
