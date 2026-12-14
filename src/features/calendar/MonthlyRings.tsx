@@ -5,7 +5,7 @@ import { fonts } from '../../constants/theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
 import { useTranslation } from '../../i18n';
-import { monthlyGoalProgress, resolveMonthlyGoals } from './goals';
+import { monthlyGoalProgress, resolveMonthlyGoals, type MonthlyGoals } from './goals';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -31,6 +31,8 @@ type Props = {
   sessions: number;
   days: number;
   size: number;
+  /** User-defined goals; missing or unusable values fall back to defaults. */
+  goals?: Partial<MonthlyGoals>;
 };
 
 /**
@@ -38,11 +40,11 @@ type Props = {
  * monthly total and its own goal; the drawing animates once when the month
  * or the data changes, never in a loop.
  */
-export function MonthlyRings({ totalSeconds, sessions, days, size }: Props) {
+export function MonthlyRings({ totalSeconds, sessions, days, size, goals: goalOverrides }: Props) {
   const { colors, darkMode } = useTheme();
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
-  const goals = resolveMonthlyGoals();
+  const goals = resolveMonthlyGoals(goalOverrides);
   const palette = ringColors[darkMode ? 'dark' : 'light'];
 
   const minutes = totalSeconds / 60;

@@ -20,6 +20,7 @@ import { fonts, radius } from '../constants/theme';
 import { useAudio } from '../features/audio/AudioProvider';
 import { builtInTracks } from '../features/audio/catalog';
 import type { AudioCategory, AudioTrack } from '../features/audio/types';
+import { useHasPlayerSession } from '../features/player/PlayerSessionProvider';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
 import { useViewportHeight, useViewportWidth } from '../hooks/useViewport';
@@ -40,6 +41,9 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const audio = useAudio();
+  // A session owns the single audio instance and its loop flag, so previews
+  // stay hidden until the session ends (paused sessions included).
+  const previewsLocked = useHasPlayerSession();
   const viewportWidth = useViewportWidth();
   const viewportHeight = useViewportHeight();
   const insets = useSafeAreaInsets();
@@ -92,10 +96,11 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
     previewId === track.id && audio.currentTrack?.id === track.id && audio.status.playing;
 
   const previewTrack = (track: AudioTrack) => {
+    if (previewsLocked) return;
     if (audio.currentTrack?.id === track.id) {
       audio.togglePlayback();
     } else {
-      void audio.playTrack(track, [track]);
+      void audio.playTrack(track);
     }
     setPreviewId(track.id);
   };
@@ -277,7 +282,7 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
                               track={track}
                               showCategory={false}
                               onPress={() => selectTrack(track)}
-                              onPreview={() => previewTrack(track)}
+                              onPreview={previewsLocked ? undefined : () => previewTrack(track)}
                               previewing={isPreviewing(track)}
                             />
                           ))}
@@ -288,7 +293,7 @@ export function MusicPickerModal({ visible, onClose, onSelectTrack }: {
                           key={track.id}
                           track={track}
                           onPress={() => selectTrack(track)}
-                          onPreview={() => previewTrack(track)}
+                          onPreview={previewsLocked ? undefined : () => previewTrack(track)}
                           previewing={isPreviewing(track)}
                         />
                       ))}

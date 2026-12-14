@@ -72,3 +72,17 @@ test('month lengths and navigation respect leap years and year rollovers', () =>
   assert.equal(daysInMonth({ year: 2026, month: 11 }), 31);
   assert.deepEqual(shiftMonth({ year: 2027, month: 0 }, -1), { year: 2026, month: 11 });
 });
+
+test('day keys stay on the local calendar day at both ends of the clock', () => {
+  assert.equal(dayKeyForDate(new Date(2026, 0, 1, 23, 59)), '2026-01-01');
+  assert.equal(dayKeyForDate(new Date(2026, 11, 31, 0, 1)), '2026-12-31');
+  assert.equal(dateFromDayKey('2024-02-29').getDate(), 29);
+  assert.equal(dayKeyForDate(dateFromDayKey('2026-12-31')), '2026-12-31');
+});
+
+test('month queries never bleed across a year boundary', () => {
+  const records = [record('dec', '2026-12-31', 60, 1), record('jan', '2027-01-01', 60, 2)];
+  assert.deepEqual(recordsForMonth(records, { year: 2026, month: 11 }).map((item) => item.id), ['dec']);
+  assert.deepEqual(recordsForMonth(records, { year: 2027, month: 0 }).map((item) => item.id), ['jan']);
+  assert.deepEqual(recordsForMonth(records, { year: 2026, month: 0 }), []);
+});

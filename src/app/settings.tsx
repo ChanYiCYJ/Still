@@ -5,17 +5,18 @@ import { ArrowRight, Bell, Download, Info, Library, Repeat2, Trash2, Upload } fr
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppShell } from '../components/AppShell';
-import { ChoiceChips } from '../components/FormControls';
+import { ChoiceChips, TextField } from '../components/FormControls';
 import { PageHeader } from '../components/PageHeader';
 import { QuietButton } from '../components/QuietButton';
 import { QuietModal } from '../components/QuietModal';
 import { QuietSlider } from '../components/QuietSlider';
 import { BreathingPresetCard } from '../features/breathing/BreathingPresetCard';
 import { breathingPresets, presetForPattern } from '../features/breathing/presets';
+import { resolveMonthlyGoals } from '../features/calendar/goals';
 import { StillSwitch } from '../components/StillSwitch';
 import { fonts } from '../constants/theme';
 import { usePlayerCommands } from '../features/player/PlayerSessionProvider';
-import { removeImportedAudio } from '../features/audio/importAudio';
+import { clearAudioStorage, removeImportedAudio } from '../features/audio/importAudio';
 import {
   backupFileName,
   createBackupFile,
@@ -23,6 +24,7 @@ import {
   type ParseResult,
 } from '../features/backup/backup';
 import { pickBackup, saveBackup } from '../features/backup/backupIO';
+import { restoreBackup } from '../features/backup/restore';
 import { setDailyReminder } from '../features/notifications';
 import { useTheme } from '../hooks/useTheme';
 import { useViewportWidth } from '../hooks/useViewport';
@@ -34,7 +36,7 @@ const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
 export default function SettingsScreen() {
   const { colors, themePreference } = useTheme();
-  const { t, locale } = useTranslation();
+  const { t, locale, formatMinutes } = useTranslation();
   const viewportWidth = useViewportWidth();
   const compactLanguage = viewportWidth > 0 && viewportWidth < 560;
   const settings = useStillStore((state) => state.settings);
@@ -46,12 +48,15 @@ export default function SettingsScreen() {
   const updateBreathing = useStillStore((state) => state.updateBreathing);
   const removeImportedTrack = useStillStore((state) => state.removeImportedTrack);
   const resetAll = useStillStore((state) => state.resetAll);
-  const restoreState = useStillStore((state) => state.restoreState);
   const { stopSession } = usePlayerCommands();
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingRestore, setPendingRestore] = useState<Extract<ParseResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editingLength, setEditingLength] = useState<string | null>(null);
+  const monthlyGoals = resolveMonthlyGoals(settings.monthlyGoals);
+  const lengthValue = editingLength ?? String(settings.defaultMinutes);
+  const lengthInvalid = editingLength !== null && (Number(editingLength) < 1 || Number(editingLength) > 180);
 
   const themeOptions: { key: ThemePreference; labelKey: string }[] = [
     { key: 'system', labelKey: 'settings.system' },
@@ -72,6 +77,15 @@ export default function SettingsScreen() {
       darkMode: preference === 'dark' ? true : preference === 'light' ? false : settings.darkMode,
     });
   };
+
+  const changeLength = (text: string) => {
+    const digits = text.replace(/[^\d]/g, '').slice(0, 3);
+    setEditingLength(digits);
+    const value = Number(digits);
+    if (value >= 1 && value <= 180) updateSettings({ defaultMinutes: value });
+  };
+
+  const restoreLengthInput = () => setEditingLength(null);
 
   const toggleNotifications = async (enabled: boolean) => {
     const result = await setDailyReminder(enabled);
@@ -110,7 +124,7 @@ export default function SettingsScreen() {
       }
       const parsed = parseBackup(picked.contents, settings);
       if (!parsed.ok) {
-        setMessage(parsed.error);
+        setMessage(t(parsed.errorKey));
         return;
       }
       setPendingRestore(parsed);
@@ -121,14 +135,29 @@ export default function SettingsScreen() {
     }
   };
 
-  const confirmRestore = () => {
-    if (!pendingRestore) return;
-    stopSession();
-    restoreState(pendingRestore.backup.data);
-    setPendingRestore(null);
-    setMessage(pendingRestore.warnings.length
-      ? t('settings.restoredWarnings', { warnings: pendingRestore.warnings.join(' ') })
-      : t('settings.restored'));
+  const confirmRestore = async () => {
+    if (!pendingRestore || busy) return;
+    const pending = pendingRestore;
+    setBusy(true);
+    setMessage(null);
+    try {
+      stopSession();
+      const result = await restoreBackup(pending.backup);
+      setPendingRestore(null);
+      const notes = pending.warnings.length
+        ? [t('settings.restoredWarnings', { warnings: pending.warnings.map((warning) => t(warning.key)).join(' ') })]
+        : [t('settings.restored')];
+      if (result.missingAudio > 0) {
+        notes.push(t('settings.restoreMissingAudio', { count: result.missingAudio }));
+      }
+      if (result.reminderMessage) notes.push(result.reminderMessage);
+      setMessage(notes.join(' '));
+    } catch {
+      setPendingRestore(null);
+      setMessage(t('settings.restoreFailed'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const clearData = async () => {
@@ -137,10 +166,23 @@ export default function SettingsScreen() {
     try {
       stopSession();
       for (const track of importedTracks) {
-        await removeImportedAudio(track);
+        try {
+          await removeImportedAudio(track);
+        } catch {
+          // A single missing file must not block clearing the rest of the data.
+        }
         removeImportedTrack(track.id);
       }
-      if (settings.notifications) await setDailyReminder(false);
+      try {
+        await clearAudioStorage();
+      } catch {
+        // Unreferenced files may be locked by another tab; data still clears.
+      }
+      try {
+        await setDailyReminder(false);
+      } catch {
+        // Clearing local data should still proceed if the OS rejects the call.
+      }
       resetAll();
       setConfirmReset(false);
       setMessage(t('settings.cleared'));
@@ -249,7 +291,20 @@ export default function SettingsScreen() {
 
       <SettingsSection title={t('settings.meditation')} colors={colors}>
         <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.defaultLength')}</Text>
-        <ChoiceChips choices={['3', '5', '10', '15', '20', '30']} value={String(settings.defaultMinutes)} onChange={(value) => updateSettings({ defaultMinutes: Number(value) })} />
+        <ChoiceChips choices={['3', '5', '10', '15', '20', '30']} value={String(settings.defaultMinutes)} onChange={(value) => { setEditingLength(null); updateSettings({ defaultMinutes: Number(value) }); }} />
+        <View style={styles.customLength}>
+          <TextField
+            label={t('settings.customLength')}
+            value={lengthValue}
+            onChangeText={changeLength}
+            onBlur={restoreLengthInput}
+            keyboardType="numeric"
+            placeholder={t('settings.customLengthPlaceholder')}
+          />
+          <Text style={[styles.sectionNote, styles.customLengthNote, { color: lengthInvalid ? colors.danger : colors.secondary }]}>
+            {lengthInvalid ? t('settings.customLengthInvalid') : t('settings.customLengthNote')}
+          </Text>
+        </View>
         <View style={[styles.breathingControl, Platform.OS === 'web' && styles.breathingControlWide]}>
           <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.breathingRhythm')}</Text>
           <View style={styles.presetRow}>
@@ -264,6 +319,35 @@ export default function SettingsScreen() {
           </View>
         </View>
         <ToggleRow icon={Bell} title={t('settings.dailyReminder')} subtitle={Platform.OS === 'web' ? t('settings.dailyReminderWeb') : t('settings.dailyReminderNative')} value={settings.notifications} onChange={(value) => void toggleNotifications(value)} colors={colors} disabled={Platform.OS === 'web'} />
+      </SettingsSection>
+
+      <SettingsSection title={t('settings.monthlyGoals')} colors={colors}>
+        <Text style={[styles.dataCopy, { color: colors.secondary }]}>{t('settings.monthlyGoalsNote')}</Text>
+        <View style={styles.goalBlock}>
+          <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.goalMinutes')}</Text>
+          <ChoiceChips
+            choices={['300', '600', '900', '1200']}
+            value={String(monthlyGoals.minutes)}
+            onChange={(value) => updateSettings({ monthlyGoals: { ...monthlyGoals, minutes: Number(value) } })}
+            renderLabel={(value) => formatMinutes(Number(value))}
+          />
+        </View>
+        <View style={styles.goalBlock}>
+          <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.goalSessions')}</Text>
+          <ChoiceChips
+            choices={['10', '20', '30']}
+            value={String(monthlyGoals.sessions)}
+            onChange={(value) => updateSettings({ monthlyGoals: { ...monthlyGoals, sessions: Number(value) } })}
+          />
+        </View>
+        <View style={styles.goalBlock}>
+          <Text style={[styles.controlLabel, { color: colors.secondary }]}>{t('settings.goalDays')}</Text>
+          <ChoiceChips
+            choices={['10', '20', '30']}
+            value={String(monthlyGoals.days)}
+            onChange={(value) => updateSettings({ monthlyGoals: { ...monthlyGoals, days: Number(value) } })}
+          />
+        </View>
       </SettingsSection>
 
       <SettingsSection title={t('settings.dataStorage')} colors={colors}>
@@ -314,10 +398,10 @@ export default function SettingsScreen() {
           </Text>
         ) : null}
         {pendingRestore?.warnings.length ? (
-          <Text style={[styles.backupWarning, { color: colors.secondary }]}>{pendingRestore.warnings.join(' ')}</Text>
+          <Text style={[styles.backupWarning, { color: colors.secondary }]}>{pendingRestore.warnings.map((warning) => t(warning.key)).join(' ')}</Text>
         ) : null}
-        <QuietButton label={t('settings.restore')} onPress={confirmRestore} />
-        <QuietButton label={t('settings.cancel')} variant="text" onPress={() => setPendingRestore(null)} />
+        <QuietButton label={busy ? t('settings.working') : t('settings.restore')} onPress={() => void confirmRestore()} disabled={busy} />
+        <QuietButton label={t('settings.cancel')} variant="text" onPress={() => setPendingRestore(null)} disabled={busy} />
       </QuietModal>
     </AppShell>
   );
@@ -374,6 +458,9 @@ const styles = StyleSheet.create({
   breathingControl: { marginTop: 26, gap: 14 },
   breathingControlWide: { gap: 18 },
   presetRow: { flexDirection: 'row', gap: 10 },
+  customLength: { marginTop: 22, maxWidth: 220 },
+  customLengthNote: { marginTop: 0 },
+  goalBlock: { marginBottom: 12 },
   volumeBlock: { marginTop: 24, maxWidth: 440 },
   volumeHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 2 },
   volumeValue: { fontFamily: fonts.semibold, fontSize: 13, fontVariant: ['tabular-nums'], paddingTop: 1 },

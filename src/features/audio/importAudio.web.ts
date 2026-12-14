@@ -139,6 +139,14 @@ export async function importDroppedAudio(files: FileList | File[], existing: Aud
   return importInputs(Array.from(files).map((file) => ({ blob: file, name: file.name, size: file.size, type: file.type })), existing);
 }
 
+/** Whether the blob for an imported track is still in IndexedDB. */
+export async function isAudioAvailable(track: AudioTrack) {
+  if (!track.uri?.startsWith('indexeddb://')) return false;
+  const id = track.uri.replace('indexeddb://', '');
+  const stored = await withStore<StoredAudio | undefined>('readonly', (store) => store.get(id) as IDBRequest<StoredAudio | undefined>);
+  return Boolean(stored?.blob);
+}
+
 export async function getPlayableAudioUri(track: AudioTrack) {
   if (!track.uri?.startsWith('indexeddb://')) throw new Error(tNow('import.unavailable'));
   const id = track.uri.replace('indexeddb://', '');
@@ -159,4 +167,16 @@ export async function removeImportedAudio(track: AudioTrack) {
     objectUrls.delete(id);
   }
   await withStore('readwrite', (store) => store.delete(id));
+}
+
+/** Drops the whole audio database, including blobs no longer in the library. */
+export async function clearAudioStorage() {
+  for (const url of objectUrls.values()) URL.revokeObjectURL(url);
+  objectUrls.clear();
+  await new Promise<void>((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(DB_NAME);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('still-audio database is blocked by another tab'));
+  });
 }

@@ -13,6 +13,7 @@ import { Easing, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BackgroundLayer } from '../components/BackgroundLayer';
 import { AudioProvider, useAudio } from '../features/audio/AudioProvider';
+import { ensureDailyReminder } from '../features/notifications';
 import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
 import { PlayerOverlay } from '../features/player/PlayerOverlay';
 import { PlayerSessionProvider } from '../features/player/PlayerSessionProvider';
@@ -86,9 +87,29 @@ function AppNavigator({ fontsReady }: { fontsReady: boolean }) {
   const hydrated = useStoreHydration();
   const pathname = usePathname();
   const hasCompletedOnboarding = useStillStore((state) => state.hasCompletedOnboarding);
+  const updateSettings = useStillStore((state) => state.updateSettings);
   const [dismissed, setDismissed] = useState(false);
   const showIntro = hydrated && !hasCompletedOnboarding && !dismissed && pathname !== '/promo';
   const ready = hydrated && fontsReady;
+
+  // The OS is the source of truth for reminders: a restored backup, a revoked
+  // permission or an OS cleanup can all leave the stored flag out of date.
+  useEffect(() => {
+    if (!hydrated) return;
+    const stored = useStillStore.getState().settings.notifications;
+    let cancelled = false;
+    void ensureDailyReminder(stored)
+      .then((enabled) => {
+        if (cancelled) return;
+        // Skip when the user changed the preference while the check ran.
+        if (useStillStore.getState().settings.notifications !== stored) return;
+        if (enabled !== stored) updateSettings({ notifications: enabled });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, updateSettings]);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>

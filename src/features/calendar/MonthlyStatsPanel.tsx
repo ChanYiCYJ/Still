@@ -4,6 +4,7 @@ import { SurfaceCard } from '../../components/SurfaceCard';
 import { fonts } from '../../constants/theme';
 import { useTheme } from '../../hooks/useTheme';
 import { useTranslation } from '../../i18n';
+import { useStillStore } from '../../store/useStillStore';
 import { MonthlyRings, monthlyRingColors } from './MonthlyRings';
 
 type Summary = {
@@ -23,6 +24,7 @@ type Props = {
 export function MonthlyStatsPanel({ summary }: Props) {
   const { colors, darkMode } = useTheme();
   const { t, language } = useTranslation();
+  const monthlyGoals = useStillStore((state) => state.settings.monthlyGoals);
   const [width, setWidth] = useState(0);
   const palette = monthlyRingColors[darkMode ? 'dark' : 'light'];
 
@@ -91,6 +93,7 @@ export function MonthlyStatsPanel({ summary }: Props) {
               sessions={summary.sessions}
               days={summary.activeDays}
               size={ringSize}
+              goals={monthlyGoals}
             />
           </View>
         </View>

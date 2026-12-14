@@ -23,6 +23,7 @@ import { useAudio } from '../audio/AudioProvider';
 import { builtInTracks } from '../audio/catalog';
 import { parseBackup, type ParseResult } from '../backup/backup';
 import { pickBackup } from '../backup/backupIO';
+import { restoreBackup } from '../backup/restore';
 import { BreathCircle } from '../breathing/BreathCircle';
 import { backgroundSources } from '../background/sources';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -76,7 +77,6 @@ export function OnboardingFlow({ onFinish }: Props) {
   const viewportHeight = useViewportHeight();
   const compact = !desktop && viewportHeight > 0 && viewportHeight < 640;
   const settings = useStillStore((state) => state.settings);
-  const restoreState = useStillStore((state) => state.restoreState);
   const completeOnboarding = useStillStore((state) => state.completeOnboarding);
   const { stop } = useAudio();
 
@@ -84,6 +84,7 @@ export function OnboardingFlow({ onFinish }: Props) {
   const [success, setSuccess] = useState(false);
   const [pending, setPending] = useState<Extract<ParseResult, { ok: true }> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [restoreNote, setRestoreNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reveal] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
   const [rise] = useState(() => new Animated.Value(reducedMotion ? 0 : 10));
@@ -128,7 +129,7 @@ export function OnboardingFlow({ onFinish }: Props) {
       }
       const parsed = parseBackup(picked.contents, settings);
       if (!parsed.ok) {
-        setError(parsed.error);
+        setError(t(parsed.errorKey));
         return;
       }
       setPending(parsed);
@@ -139,13 +140,25 @@ export function OnboardingFlow({ onFinish }: Props) {
     }
   };
 
-  const confirmImport = () => {
-    if (!pending) return;
-    stop();
-    restoreState(pending.backup.data);
-    setPending(null);
-    setSuccess(true);
-    setError(null);
+  const confirmImport = async () => {
+    if (!pending || busy) return;
+    setBusy(true);
+    try {
+      stop();
+      const result = await restoreBackup(pending.backup);
+      setPending(null);
+      setSuccess(true);
+      setError(null);
+      const notes: string[] = [];
+      if (result.missingAudio > 0) notes.push(t('settings.restoreMissingAudio', { count: result.missingAudio }));
+      if (result.reminderMessage) notes.push(result.reminderMessage);
+      setRestoreNote(notes.length ? notes.join(' ') : null);
+    } catch {
+      setPending(null);
+      setError(t('onboarding.importFailed'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const welcomeVisual = (
@@ -246,6 +259,9 @@ export function OnboardingFlow({ onFinish }: Props) {
                   </View>
                   <Text style={[titleStyle, { color: colors.text }, compact && styles.titleCompact]}>{t('onboarding.importSuccessTitle')}</Text>
                   <Text style={[styles.subtitle, { color: colors.secondary }, compact && styles.subtitleCompact]}>{t('onboarding.importSuccessBody')}</Text>
+                  {restoreNote ? (
+                    <Text style={[styles.error, { color: colors.secondary }]}>{restoreNote}</Text>
+                  ) : null}
                 </>
               ) : (
                 <>
@@ -391,10 +407,10 @@ export function OnboardingFlow({ onFinish }: Props) {
           </Text>
         ) : null}
         {pending?.warnings.length ? (
-          <Text style={[styles.modalWarning, { color: colors.secondary }]}>{pending.warnings.join(' ')}</Text>
+          <Text style={[styles.modalWarning, { color: colors.secondary }]}>{pending.warnings.map((warning) => t(warning.key)).join(' ')}</Text>
         ) : null}
-        <QuietButton label={t('onboarding.importConfirm')} onPress={confirmImport} />
-        <QuietButton label={t('onboarding.importCancel')} variant="text" onPress={() => setPending(null)} style={styles.modalCancel} />
+        <QuietButton label={busy ? t('onboarding.importWorking') : t('onboarding.importConfirm')} onPress={() => void confirmImport()} disabled={busy} />
+        <QuietButton label={t('onboarding.importCancel')} variant="text" onPress={() => setPending(null)} disabled={busy} style={styles.modalCancel} />
       </QuietModal>
       </SafeAreaView>
     </View>

@@ -2,21 +2,24 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { radius } from '../constants/theme';
 import { useTheme } from '../hooks/useTheme';
 
-export function TextField({ label, value, onChangeText, placeholder, keyboardType = 'default', autoCapitalize = 'sentences' }: {
+export function TextField({ label, value, onChangeText, placeholder, keyboardType = 'default', autoCapitalize = 'sentences', onBlur }: {
   label: string;
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
   keyboardType?: 'default' | 'numeric' | 'url';
   autoCapitalize?: 'none' | 'sentences';
+  onBlur?: () => void;
 }) {
   const { colors } = useTheme();
   return (
     <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: colors.secondary }]}>{label}</Text>
+      {label ? <Text style={[styles.fieldLabel, { color: colors.secondary }]}>{label}</Text> : null}
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onBlur={onBlur}
+        accessibilityLabel={label || placeholder}
         placeholder={placeholder}
         placeholderTextColor={colors.secondary}
         keyboardType={keyboardType}
@@ -39,7 +42,14 @@ export function ChoiceChips({ choices, value, onChange, renderLabel }: {
       {choices.map((choice) => {
         const active = choice === value;
         return (
-          <Pressable key={choice} onPress={() => onChange(choice)} style={[styles.choice, { backgroundColor: active ? colors.text : colors.surface }]}>
+          <Pressable
+            key={choice}
+            onPress={() => onChange(choice)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={renderLabel ? renderLabel(choice) : choice}
+            style={[styles.choice, { backgroundColor: active ? colors.text : colors.surface }]}
+          >
             <Text style={[styles.choiceText, { color: active ? colors.inverse : colors.secondary }]}>{renderLabel ? renderLabel(choice) : choice}</Text>
           </Pressable>
         );

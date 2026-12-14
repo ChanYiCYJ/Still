@@ -16,21 +16,17 @@ type AudioContextValue = {
   currentTrack: AudioTrack | null;
   status: AudioStatus;
   error: string | null;
-  sleepTimerSeconds: number | null;
-  playTrack: (track: AudioTrack, queue?: AudioTrack[]) => Promise<void>;
+  /** Resolves to false when the sound could not be started. */
+  playTrack: (track: AudioTrack) => Promise<boolean>;
   togglePlayback: () => void;
+  /** Stops the sound even if the status snapshot has not caught up yet. */
+  pauseAudio: () => void;
   stop: () => void;
-  seekTo: (seconds: number) => Promise<void>;
-  next: () => void;
-  previous: () => void;
-  setVolume: (volume: number) => void;
-  toggleLoop: () => void;
   /**
    * A meditation session keeps its sound going for the whole countdown without
    * changing the listener's own loop preference.
    */
   setSessionLoop: (active: boolean) => void;
-  setSleepTimer: (minutes: number | null) => void;
   clearError: () => void;
 };
 
@@ -61,17 +57,11 @@ const serverAudio: AudioContextValue = {
   currentTrack: null,
   status: idleStatus,
   error: null,
-  sleepTimerSeconds: null,
-  playTrack: async () => {},
+  playTrack: async () => false,
   togglePlayback: noop,
+  pauseAudio: noop,
   stop: noop,
-  seekTo: async () => {},
-  next: noop,
-  previous: noop,
-  setVolume: noop,
-  toggleLoop: noop,
   setSessionLoop: noop,
-  setSleepTimer: noop,
   clearError: noop,
 };
 
@@ -84,10 +74,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
 function ClientAudioProvider({ children }: { children: ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState<AudioTrack | null>(null);
-  const [queue, setQueue] = useState<AudioTrack[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [timerEndsAt, setTimerEndsAt] = useState<number | null>(null);
-  const [sleepTimerSeconds, setSleepTimerSeconds] = useState<number | null>(null);
   const [sessionLoop, setSessionLoop] = useState(false);
   const player = useAudioPlayer(null, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
@@ -95,22 +82,22 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
   const volume = useStillStore((state) => state.settings.volume);
   const loop = useStillStore((state) => state.settings.loop);
   const markRecent = useStillStore((state) => state.markRecent);
-  const updateSettings = useStillStore((state) => state.updateSettings);
   const updateTrackDuration = useStillStore((state) => state.updateTrackDuration);
-  const queueRef = useRef(queue);
   const requestRef = useRef(0);
   const volumeRef = useRef(volume);
   const loopRef = useRef(loop);
   const sessionLoopRef = useRef(sessionLoop);
   const fadeRef = useRef(0);
-
-  useEffect(() => {
-    queueRef.current = queue;
-  }, [queue]);
+  const pauseTokenRef = useRef(0);
+  const statusRef = useRef(status);
 
   useEffect(() => {
     playerRef.current = player;
   }, [player]);
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
 
   useEffect(() => {
     void setAudioModeAsync({
@@ -162,9 +149,40 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
     }, 16);
   }), []);
 
+  const pauseAudio = useCallback(() => {
+    const media = playerRef.current;
+    // Pause even if the status says "not playing yet": a pending load can
+    // still start after the session has been paused.
+    const token = ++pauseTokenRef.current;
+    void fadeTo(0, 140).then(() => {
+      // A resume may have happened during the fade; only pause if it did not.
+      if (token === pauseTokenRef.current) media.pause();
+    });
+  }, [fadeTo]);
+
+  /**
+   * `play()` returns before the media is usable on both platforms. Waiting for
+   * the first load status (or an error) lets the session refuse to count time
+   * when a file exists but cannot actually be decoded.
+   */
+  const waitForPlayback = useCallback(async (request: number) => {
+    const deadline = Date.now() + 3000;
+    while (Date.now() < deadline) {
+      if (request !== requestRef.current) return false;
+      const current = statusRef.current;
+      if (current.error) return false;
+      if (current.isLoaded) return true;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    // Local files should be ready well within this window. Treating a timeout
+    // as a failure is safer than counting minutes of silence.
+    return false;
+  }, []);
+
   const stop = useCallback(() => {
     requestRef.current += 1;
     fadeRef.current += 1;
+    pauseTokenRef.current += 1;
     const media = playerRef.current;
     media.pause();
     if (media.isLoaded) void media.seekTo(0);
@@ -172,21 +190,23 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
     media.replace(null);
     setCurrentTrack(null);
     setError(null);
-    setQueue([]);
-    setTimerEndsAt(null);
-    setSleepTimerSeconds(null);
   }, []);
 
-  const playTrack = useCallback(async (track: AudioTrack, nextQueue: AudioTrack[] = [track]) => {
+  const playTrack = useCallback(async (track: AudioTrack): Promise<boolean> => {
     const media = playerRef.current;
-    if (currentTrack?.id === track.id) {
-      setQueue(nextQueue.length ? nextQueue : [track]);
+    // Any new play cancels a scheduled pause from the fade-out.
+    pauseTokenRef.current += 1;
+    // A track whose media errored is reloaded from scratch instead of resumed.
+    if (currentTrack?.id === track.id && !statusRef.current.error) {
       if (!media.playing) {
+        setError(null);
         media.volume = 0;
         media.play();
         void fadeTo(volumeRef.current, 220);
+      } else {
+        void fadeTo(volumeRef.current, 120);
       }
-      return;
+      return true;
     }
     const request = ++requestRef.current;
     try {
@@ -195,60 +215,47 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
         ? track.source ?? null
         : { uri: await getPlayableAudioUri(track), name: track.title };
       if (!playableSource) throw new Error(tNow('player.audioUnavailable'));
-      if (request !== requestRef.current) return;
+      if (request !== requestRef.current) return false;
       // Let the outgoing sound fall away before the new one begins.
       if (media.playing) await fadeTo(0, 150);
-      if (request !== requestRef.current) return;
+      if (request !== requestRef.current) return false;
       media.replace(playableSource);
       // replace() builds a new media element (volume 1, loop false) on web,
       // so every per-player setting has to be re-applied here.
       media.volume = 0;
       media.loop = loopRef.current || sessionLoopRef.current;
+      // The previous track's loaded status must not make the new source look
+      // ready before its own load/error status arrives.
+      statusRef.current = { ...statusRef.current, isLoaded: false, error: null };
       media.setActiveForLockScreen(true, {
         title: trackTitle(track, tNow),
         artist: track.author ?? 'Still',
         albumTitle: tNow('player.album'),
         artworkUrl: track.cover,
       });
-      setQueue(nextQueue.length ? nextQueue : [track]);
       setCurrentTrack(track);
       media.play();
       void fadeTo(volumeRef.current, 320);
       markRecent(track.id);
+      const started = await waitForPlayback(request);
+      if (!started && request === requestRef.current && !statusRef.current.error) {
+        setError(tNow('player.audioPlaybackFailed'));
+      }
+      return started;
     } catch (caught) {
-      if (request === requestRef.current) setError(caught instanceof Error ? caught.message : tNow('player.audioPlaybackFailed'));
+      if (request === requestRef.current) {
+        setError(caught instanceof Error ? caught.message : tNow('player.audioPlaybackFailed'));
+      }
+      return false;
     }
-  }, [currentTrack?.id, fadeTo, markRecent]);
-
-  const next = useCallback(() => {
-    if (!currentTrack) return;
-    const items = queueRef.current;
-    const index = items.findIndex((item) => item.id === currentTrack.id);
-    if (index >= 0 && index < items.length - 1) void playTrack(items[index + 1], items);
-  }, [currentTrack, playTrack]);
-
-  const previous = useCallback(() => {
-    if (!currentTrack) return;
-    if (status.currentTime > 4) {
-      void player.seekTo(0);
-      return;
-    }
-    const items = queueRef.current;
-    const index = items.findIndex((item) => item.id === currentTrack.id);
-    if (index > 0) void playTrack(items[index - 1], items);
-    else void player.seekTo(0);
-  }, [currentTrack, playTrack, player, status.currentTime]);
+  }, [currentTrack?.id, fadeTo, markRecent, waitForPlayback]);
 
   useEffect(() => {
     if (!status.didJustFinish || loop || sessionLoop) return;
-    if (currentTrack) {
-      const index = queue.findIndex((item) => item.id === currentTrack.id);
-      if (index >= 0 && index < queue.length - 1) next();
-      // Completion is an external player event, not a render synchronization.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      else stop();
-    }
-  }, [status.didJustFinish, loop, sessionLoop, currentTrack, queue, next, stop]);
+    // Completion is an external player event, not a render synchronization.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    stop();
+  }, [status.didJustFinish, loop, sessionLoop, stop]);
 
   useEffect(() => {
     if (currentTrack?.origin === 'local' && status.duration > 0 && Math.abs(status.duration - currentTrack.duration) > 1) {
@@ -256,53 +263,30 @@ function ClientAudioProvider({ children }: { children: ReactNode }) {
     }
   }, [currentTrack, status.duration, updateTrackDuration]);
 
-  useEffect(() => {
-    if (!timerEndsAt) return;
-    const tick = () => {
-      const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
-      setSleepTimerSeconds(remaining);
-      if (remaining <= 0) stop();
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, [timerEndsAt, stop]);
-
   useEffect(() => () => player.clearLockScreenControls(), [player]);
 
   const value = useMemo<AudioContextValue>(() => ({
     currentTrack,
     status,
     error: error ?? status.error,
-    sleepTimerSeconds,
     playTrack,
     togglePlayback: () => {
       if (!currentTrack) return;
       const media = playerRef.current;
       if (media.playing) {
-        void fadeTo(0, 140).then(() => media.pause());
+        pauseAudio();
       } else {
+        pauseTokenRef.current += 1;
         media.volume = 0;
         media.play();
         void fadeTo(volumeRef.current, 220);
       }
     },
+    pauseAudio,
     stop,
-    seekTo: async (seconds) => {
-      const media = playerRef.current;
-      await media.seekTo(Math.max(0, Math.min(seconds, status.duration || seconds)));
-    },
-    next,
-    previous,
-    setVolume: (value) => updateSettings({ volume: Math.max(0, Math.min(1, value)) }),
-    toggleLoop: () => updateSettings({ loop: !loop }),
     setSessionLoop,
-    setSleepTimer: (minutes) => {
-      setSleepTimerSeconds(minutes ? minutes * 60 : null);
-      setTimerEndsAt(minutes ? Date.now() + minutes * 60 * 1000 : null);
-    },
     clearError: () => setError(null),
-  }), [currentTrack, status, error, sleepTimerSeconds, playTrack, stop, next, previous, updateSettings, loop, fadeTo]);
+  }), [currentTrack, status, error, playTrack, stop, fadeTo, pauseAudio]);
 
   return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;
 }

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { AudioTrack, RecentEntry } from '../features/audio/types';
 import { naturalBreathing, normalizeBreathing } from '../features/breathing/presets';
+import { defaultMonthlyGoals, resolveMonthlyGoals, type MonthlyGoals } from '../features/calendar/goals';
 import type { MeditationRecord } from '../features/calendar/types';
 import type { LanguagePreference } from '../i18n/types';
 
@@ -23,6 +24,7 @@ export type StillSettings = {
   themePreference: ThemePreference;
   notifications: boolean;
   language: LanguagePreference;
+  monthlyGoals: MonthlyGoals;
 };
 
 const defaultSettings: StillSettings = {
@@ -34,6 +36,7 @@ const defaultSettings: StillSettings = {
   themePreference: 'system',
   notifications: false,
   language: 'system',
+  monthlyGoals: defaultMonthlyGoals,
 };
 
 export type RestorableState = {
@@ -61,7 +64,6 @@ type StillState = {
   addMeditationRecord: (record: MeditationRecord) => void;
   updateSettings: (patch: Partial<StillSettings>) => void;
   updateBreathing: (patch: Partial<BreathingPattern>) => void;
-  clearLibrary: () => void;
   resetAll: () => void;
   restoreState: (state: RestorableState) => void;
 };
@@ -117,7 +119,6 @@ export const useStillStore = create<StillState>()(
         set((state) => ({
           settings: { ...state.settings, breathing: { ...state.settings.breathing, ...patch } },
         })),
-      clearLibrary: () => set({ importedTracks: [], favorites: [], recent: [] }),
       resetAll: () =>
         set({
           importedTracks: [],
@@ -138,6 +139,7 @@ export const useStillStore = create<StillState>()(
                 ...incoming.settings,
                 breathing: normalizeBreathing(incoming.settings.breathing),
                 language: incoming.settings.language ?? state.settings.language,
+                monthlyGoals: resolveMonthlyGoals(incoming.settings.monthlyGoals),
               }
             : state.settings,
         })),
@@ -145,7 +147,7 @@ export const useStillStore = create<StillState>()(
     {
       name: 'still-local-v1',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 7,
+      version: 8,
       migrate: (persisted, version) => {
         const cleaned = { ...(persisted as Record<string, unknown>) };
         // Bilibili links were removed; drop them from older persisted state.
@@ -179,6 +181,10 @@ export const useStillStore = create<StillState>()(
           // Custom inhale/hold/exhale values were replaced by three fixed
           // presets; snap older choices to the closest rhythm.
           settings = { ...settings, breathing: normalizeBreathing(settings.breathing) };
+        }
+        if (version < 8) {
+          // Monthly rings used fixed goals before they became a preference.
+          settings = { ...settings, monthlyGoals: defaultMonthlyGoals };
         }
         return { ...next, settings } as StillState;
       },

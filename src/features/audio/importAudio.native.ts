@@ -70,8 +70,23 @@ export async function getPlayableAudioUri(track: AudioTrack) {
   return track.uri;
 }
 
+/** Whether the copied audio file still exists on this device. */
+export async function isAudioAvailable(track: AudioTrack) {
+  try {
+    return Boolean(track.uri && new File(track.uri).exists);
+  } catch {
+    return false;
+  }
+}
+
 export async function removeImportedAudio(track: AudioTrack) {
   if (!track.uri) return;
   const file = new File(track.uri);
   if (file.exists) file.delete();
+}
+
+/** Wipes the app's audio directory, including files no longer in the library. */
+export async function clearAudioStorage() {
+  const directory = new Directory(Paths.document, 'audio');
+  if (directory.exists) directory.delete();
 }

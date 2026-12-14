@@ -55,9 +55,10 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
     status,
     error,
     playTrack,
-    togglePlayback: toggleAudio,
+    pauseAudio,
     stop: stopAudio,
     setSessionLoop,
+    clearError,
   } = useAudio();
   const importedTracks = useStillStore((state) => state.importedTracks);
 
@@ -72,6 +73,8 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
   const endsAtRef = useRef<number | null>(null);
   const recorderRef = useRef<MeditationRecorder | null>(null);
   const endingRef = useRef(false);
+  /** Invalidates the result of a superseded play attempt. */
+  const attemptRef = useRef(0);
 
   const tracks = useMemo(() => [...builtInTracks, ...importedTracks], [importedTracks]);
   const track = useMemo(
@@ -100,12 +103,32 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
 
   const finalize = useCallback(() => clearSession(false), [clearSession]);
 
+  /**
+   * Freeze the countdown without ending the session. Used for user pauses and
+   * when the sound itself fails: a silent session must not keep counting as
+   * meditation time.
+   */
+  const pauseSession = useCallback(() => {
+    const endsAt = endsAtRef.current;
+    const left = endsAt === null
+      ? remainingRef.current
+      : Math.max(1, Math.ceil((endsAt - Date.now()) / 1000));
+    endsAtRef.current = null;
+    remainingRef.current = left;
+    setRemaining(left);
+    runningRef.current = false;
+    setRunning(false);
+    recorderRef.current?.setActive(false);
+  }, []);
+
   const startSession = useCallback((nextTrack: AudioTrack, minutes: number) => {
     // A new session replaces any unfinished one, saving it first. Restarting
     // the same sound keeps the audio element alive instead of tearing it down.
     const previous = sessionRef.current;
     if (previous) clearSession(previous.trackId === nextTrack.id);
     endingRef.current = false;
+    clearError();
+    const attempt = ++attemptRef.current;
 
     const totalSeconds = Math.max(60, Math.round(minutes * 60));
     const next: PlayerSession = {
@@ -134,25 +157,22 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
     setRemaining(totalSeconds);
     setViewMode('expanded');
     setSessionLoop(true);
-    void playTrack(nextTrack, [nextTrack]);
-  }, [clearSession, playTrack, setSessionLoop]);
+    // If the sound cannot start, freeze the countdown instead of recording a
+    // silent session. The overlay keeps showing the reason from AudioProvider.
+    void playTrack(nextTrack).then((started) => {
+      if (attempt !== attemptRef.current) return;
+      if (!started && sessionRef.current === next) pauseSession();
+    });
+  }, [clearError, clearSession, pauseSession, playTrack, setSessionLoop]);
 
   const togglePlayback = useCallback(() => {
     const current = sessionRef.current;
     if (!current || endingRef.current) return;
 
     if (runningRef.current) {
-      const endsAt = endsAtRef.current;
-      const left = endsAt === null
-        ? remainingRef.current
-        : Math.max(1, Math.ceil((endsAt - Date.now()) / 1000));
-      endsAtRef.current = null;
-      remainingRef.current = left;
-      setRemaining(left);
-      runningRef.current = false;
-      setRunning(false);
-      recorderRef.current?.setActive(false);
-      if (status.playing) toggleAudio();
+      // pauseAudio reads the live player state, unlike the 250 ms status snapshot.
+      pauseAudio();
+      pauseSession();
       return;
     }
 
@@ -160,9 +180,20 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
     setRunning(true);
     endsAtRef.current = Date.now() + remainingRef.current * 1000;
     recorderRef.current?.setActive(true);
+    clearError();
     const activeTrack = tracks.find((item) => item.id === current.trackId);
-    if (activeTrack) void playTrack(activeTrack, [activeTrack]);
-  }, [playTrack, status.playing, toggleAudio, tracks]);
+    if (!activeTrack) {
+      pauseSession();
+      return;
+    }
+    const attempt = ++attemptRef.current;
+    void playTrack(activeTrack).then((started) => {
+      // A newer pause/resume supersedes this attempt; only a real failure of
+      // the latest attempt may freeze the session.
+      if (attempt !== attemptRef.current) return;
+      if (!started && sessionRef.current === current && runningRef.current) pauseSession();
+    });
+  }, [clearError, pauseAudio, pauseSession, playTrack, tracks]);
 
   const expand = useCallback(() => {
     if (sessionRef.current) setViewMode('expanded');
@@ -190,7 +221,8 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [finalize, running, session]);
 
-  // Reloading the page finishes the current segment instead of losing it.
+  // Provider teardown (for example a full remount) finishes the current
+  // segment instead of losing it. A page reload or app kill cannot run this.
   useEffect(() => () => {
     recorderRef.current?.finish();
     recorderRef.current = null;
